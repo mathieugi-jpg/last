@@ -1,0 +1,1745 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>Ciao Naël! 🇮🇹</title>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka+One&amp;family=Nunito:wght@700;800&amp;display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:'Nunito',sans-serif;background:#fff9f0;min-height:100vh;overflow-x:hidden;}
+body::before{content:'';position:fixed;inset:0;background-image:radial-gradient(circle,#ffd70033 1px,transparent 1px);background-size:80px 80px;pointer-events:none;z-index:0;}
+#app{position:relative;z-index:1;max-width:660px;margin:0 auto;padding:14px;}
+/* HEADER */
+.header{text-align:center;padding:12px 0 4px;}
+.header h1{font-family:'Fredoka One',cursive;font-size:3rem;background:linear-gradient(135deg,#e74c3c,#e67e22,#f1c40f);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;line-height:1;}
+.header .sub{font-size:1.1rem;color:#999;margin-top:4px;}
+.reset-btn{margin-top:6px;background:none;border:2px solid #ddd;border-radius:50px;padding:5px 16px;font-size:.9rem;color:#bbb;cursor:pointer;font-family:'Nunito',sans-serif;font-weight:700;}
+.reset-btn:hover{border-color:#e74c3c;color:#e74c3c;}
+/* LEVEL ROW */
+.level-row{display:flex;align-items:center;gap:8px;background:white;border-radius:20px;padding:10px 14px;margin:8px 0;box-shadow:0 4px 15px rgba(0,0,0,.08);}
+.level-badge{background:linear-gradient(135deg,#667eea,#764ba2);color:white;font-family:'Fredoka One',cursive;font-size:1.15rem;border-radius:50px;padding:6px 15px;white-space:nowrap;cursor:pointer;border:none;}
+.level-name{font-weight:800;font-size:1rem;color:#555;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.progress-bar-wrap{flex:2;background:#eee;border-radius:50px;height:17px;overflow:hidden;min-width:60px;}
+.progress-bar-fill{height:100%;background:linear-gradient(90deg,#f1c40f,#e67e22);border-radius:50px;transition:width .5s;position:relative;}
+.progress-bar-fill::after{content:'⭐';position:absolute;right:-2px;top:50%;transform:translateY(-50%);font-size:13px;}
+.score-badge{background:linear-gradient(135deg,#f1c40f,#e67e22);color:white;font-family:'Fredoka One',cursive;font-size:1.1rem;border-radius:50px;padding:5px 13px;white-space:nowrap;}
+.perfect-badge{background:linear-gradient(135deg,#e74c3c,#9b59b6);color:white;font-family:'Fredoka One',cursive;font-size:.9rem;border-radius:50px;padding:3px 10px;white-space:nowrap;display:none;}
+/* CARD */
+.card{background:white;border-radius:26px;padding:24px 20px;box-shadow:0 8px 30px rgba(0,0,0,.10);text-align:center;animation:cardIn .35s cubic-bezier(.4,2,.6,1);}
+@keyframes cardIn{from{opacity:0;transform:scale(.88) translateY(20px)}to{opacity:1;transform:scale(1) translateY(0)}}
+.cat-tag{display:inline-block;border-radius:50px;padding:5px 16px;font-size:.92rem;font-weight:700;margin-bottom:10px;text-transform:uppercase;letter-spacing:.04em;}
+.q-emoji{font-size:4.5rem;margin:6px 0;display:block;animation:bounce 1.8s infinite;}
+@keyframes bounce{0%,100%{transform:translateY(0)}50%{transform:translateY(-9px)}}
+.q-text{font-family:'Fredoka One',cursive;font-size:2.1rem;color:#222;margin-bottom:6px;line-height:1.25;}
+.q-text.word-to-translate{font-size:2.4rem;color:#e74c3c;background:linear-gradient(135deg,#fff5f5,#ffe8e8);border-radius:14px;padding:10px 16px;display:inline-block;box-shadow:0 3px 12px rgba(231,76,60,.18);margin:6px 0 10px;}
+.q-hint{font-size:1rem;color:#aaa;margin-bottom:14px;font-style:italic;min-height:20px;}
+.art-img{width:100%;max-height:130px;object-fit:contain;border-radius:10px;margin:4px 0 8px;box-shadow:0 3px 10px rgba(0,0,0,.12);}
+/* OPTIONS */
+.options{display:grid;grid-template-columns:1fr 1fr;gap:9px;}
+.opt-btn{border:3px solid transparent;border-radius:14px;padding:15px 9px;font-family:'Nunito',sans-serif;font-weight:800;font-size:1.1rem;cursor:pointer;transition:all .18s;}
+.opt-btn:hover:not(:disabled){transform:translateY(-3px) scale(1.03);box-shadow:0 6px 16px rgba(0,0,0,.17);}
+.opt-btn:disabled{cursor:default;}
+.opt-btn.correct{border-color:#2ecc71!important;background:#d5f5e3!important;animation:correctPop .4s;}
+.opt-btn.wrong{border-color:#e74c3c!important;background:#fad7d7!important;animation:shake .4s;}
+.opt-btn.art-opt{font-size:1rem;padding:12px 8px;}
+@keyframes correctPop{0%,100%{transform:scale(1)}50%{transform:scale(1.08)}}
+@keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+.feedback{margin-top:12px;font-size:1.25rem;font-weight:800;min-height:28px;}
+.feedback.good{color:#2ecc71;}
+.feedback.bad{color:#e74c3c;}
+.next-btn{margin-top:12px;background:linear-gradient(135deg,#3498db,#9b59b6);color:white;border:none;border-radius:50px;padding:13px 36px;font-family:'Fredoka One',cursive;font-size:1.25rem;cursor:pointer;box-shadow:0 5px 18px rgba(52,152,219,.4);transition:all .2s;display:none;}
+.next-btn:hover{transform:translateY(-3px) scale(1.04);}
+.perfect-warning{font-size:.95rem;color:#e67e22;font-weight:700;margin-top:6px;display:none;}
+/* LEVEL UP */
+#lu-screen{display:none;position:fixed;inset:0;background:rgba(0,0,0,.65);z-index:200;align-items:center;justify-content:center;}
+#lu-screen.active{display:flex;}
+.lu-box{background:white;border-radius:30px;padding:30px 24px;max-width:400px;width:90%;text-align:center;box-shadow:0 20px 60px rgba(0,0,0,.3);animation:popIn .4s cubic-bezier(.4,2,.6,1);}
+@keyframes popIn{from{transform:scale(.6)}to{transform:scale(1)}}
+.lu-star{font-size:4.5rem;}
+.lu-title{font-family:'Fredoka One',cursive;font-size:2.3rem;margin:8px 0 4px;}
+.lu-desc{color:#888;font-size:1.05rem;font-weight:600;margin-bottom:16px;}
+.lu-btn{background:linear-gradient(135deg,#f1c40f,#e67e22);color:white;border:none;border-radius:50px;padding:14px 38px;font-family:'Fredoka One',cursive;font-size:1.3rem;cursor:pointer;box-shadow:0 5px 18px rgba(230,126,34,.4);transition:all .2s;}
+.lu-btn:hover{transform:scale(1.06);}
+/* MINIGAME */
+#mg-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.65);z-index:100;align-items:center;justify-content:center;}
+#mg-overlay.active{display:flex;}
+.mg-box{background:white;border-radius:28px;padding:20px 16px;max-width:560px;width:96%;text-align:center;box-shadow:0 20px 60px rgba(0,0,0,.3);animation:popIn .4s cubic-bezier(.4,2,.6,1);max-height:90vh;overflow-y:auto;}
+.mg-title{font-family:'Fredoka One',cursive;font-size:2rem;margin-bottom:2px;}
+.mg-sub{color:#888;font-size:1rem;font-weight:600;margin-bottom:10px;}
+.mg-result{font-family:'Fredoka One',cursive;font-size:1.4rem;margin:8px 0;}
+.mg-close{background:linear-gradient(135deg,#2ecc71,#27ae60);color:white;border:none;border-radius:50px;padding:13px 34px;font-family:'Fredoka One',cursive;font-size:1.15rem;cursor:pointer;margin-top:8px;transition:all .2s;display:none;}
+.mg-close:hover{transform:scale(1.05);}
+/* MEMORY */
+.mem-grid{display:grid;gap:6px;margin:8px 0;}
+.mem-card{aspect-ratio:1;border-radius:10px;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:transform .35s;transform-style:preserve-3d;position:relative;box-shadow:0 3px 8px rgba(0,0,0,.12);border:none;min-height:46px;}
+.mback,.mfront{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;border-radius:10px;backface-visibility:hidden;font-size:1.6rem;}
+.mback{background:linear-gradient(135deg,#667eea,#764ba2);color:white;}
+.mfront{background:#f5f5f5;transform:rotateY(180deg);font-size:1.15rem;}
+.mem-card.flipped{transform:rotateY(180deg);}
+.mem-card.matched .mfront{background:#d5f5e3;}
+/* BALLOON */
+.balloon-wrap{position:relative;height:250px;background:linear-gradient(180deg,#87CEEB,#e0f7fa);border-radius:16px;overflow:hidden;margin:8px 0;}
+.bal-el{position:absolute;cursor:pointer;user-select:none;text-align:center;animation:floatUp linear forwards;}
+.bal-emoji{font-size:2.8rem;display:block;line-height:1;}
+.bal-word{display:inline-block;background:white;border-radius:8px;padding:3px 9px;font-weight:800;font-size:.95rem;color:#333;box-shadow:0 2px 5px rgba(0,0,0,.15);margin-top:1px;}
+@keyframes floatUp{from{bottom:-80px}to{bottom:110%;}}
+.bal-el.popped{animation:pop .3s forwards!important;}
+@keyframes pop{to{transform:scale(2.2);opacity:0;}}
+.bal-q{font-weight:800;font-size:1.1rem;color:#555;margin-bottom:6px;}
+/* WB */
+.wb-target{background:#f0f8ff;border-radius:12px;padding:11px 14px;font-family:'Fredoka One',cursive;font-size:1.4rem;color:#3498db;margin-bottom:10px;min-height:50px;display:flex;align-items:center;justify-content:center;gap:4px;flex-wrap:wrap;}
+.wb-placed{background:#3498db;color:white;border-radius:7px;padding:4px 10px;font-size:1.2rem;cursor:pointer;}
+.wb-placed:hover{background:#e74c3c;}
+.wb-letters{display:flex;flex-wrap:wrap;gap:7px;justify-content:center;margin:8px 0;}
+.wb-letter{background:linear-gradient(135deg,#f093fb,#f5576c);color:white;border-radius:9px;padding:10px 14px;font-family:'Fredoka One',cursive;font-size:1.3rem;cursor:pointer;border:none;transition:.2s;}
+.wb-letter:hover:not(:disabled){transform:scale(1.12);}
+.wb-letter:disabled{opacity:.35;cursor:default;}
+.wb-emoji{font-size:2.8rem;display:block;margin:4px 0;}
+.wb-clue{font-size:.98rem;color:#aaa;font-style:italic;margin-bottom:4px;}
+.wb-del{background:linear-gradient(135deg,#e74c3c,#c0392b);color:white;border:none;border-radius:50px;padding:9px 20px;font-family:'Fredoka One',cursive;font-size:1rem;cursor:pointer;margin-top:8px;}
+/* SB */
+.sb-clue{font-weight:800;color:#555;font-size:1.05rem;margin-bottom:8px;}
+.sb-drop{min-height:52px;background:#f0f8ff;border:3px dashed #3498db55;border-radius:13px;display:flex;flex-wrap:wrap;gap:5px;padding:8px;margin-bottom:10px;align-items:center;justify-content:center;}
+.sb-placed{background:#3498db;color:white;border-radius:50px;padding:7px 14px;font-weight:800;font-size:1rem;cursor:pointer;}
+.sb-placed:hover{background:#e74c3c;}
+.sb-words{display:flex;flex-wrap:wrap;gap:7px;justify-content:center;}
+.sb-word{background:linear-gradient(135deg,#f093fb,#f5576c);color:white;border-radius:50px;padding:8px 16px;font-weight:800;font-size:1rem;cursor:pointer;border:none;transition:.2s;}
+.sb-word:hover:not(:disabled){transform:scale(1.07);}
+.sb-word:disabled{opacity:.35;cursor:default;}
+.sb-check{background:linear-gradient(135deg,#2ecc71,#27ae60);color:white;border:none;border-radius:50px;padding:10px 28px;font-family:'Fredoka One',cursive;font-size:1rem;cursor:pointer;margin-top:8px;}
+.sb-reset{background:linear-gradient(135deg,#e67e22,#d35400);color:white;border:none;border-radius:50px;padding:10px 20px;font-family:'Fredoka One',cursive;font-size:1rem;cursor:pointer;margin-top:8px;margin-left:6px;}
+.sub-ctr{color:#aaa;font-size:.95rem;margin-top:6px;font-weight:700;}
+/* LEVEL PICKER */
+#lvpicker-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.65);z-index:300;align-items:center;justify-content:center;}
+#lvpicker-overlay.active{display:flex;}
+.lvpicker-box{background:white;border-radius:28px;padding:24px 18px;max-width:500px;width:94%;max-height:85vh;display:flex;flex-direction:column;box-shadow:0 20px 60px rgba(0,0,0,.3);animation:popIn .35s cubic-bezier(.4,2,.6,1);}
+.lvpicker-title{font-family:'Fredoka One',cursive;font-size:1.8rem;text-align:center;margin-bottom:4px;color:#333;}
+.lvpicker-sub{font-size:.95rem;color:#aaa;text-align:center;margin-bottom:10px;font-weight:600;}
+.lvpicker-search{border:2px solid #eee;border-radius:50px;padding:9px 18px;font-family:'Nunito',sans-serif;font-size:1rem;font-weight:700;outline:none;width:100%;margin-bottom:10px;transition:.2s;}
+.lvpicker-search:focus{border-color:#667eea;}
+.lvpicker-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;overflow-y:auto;flex:1;padding:4px 2px;}
+.lvpicker-btn{border:none;border-radius:12px;padding:10px 4px;font-family:'Fredoka One',cursive;font-size:.95rem;cursor:pointer;transition:all .15s;text-align:center;}
+.lvpicker-btn:hover{transform:scale(1.08);}
+.lvpicker-btn.current{box-shadow:0 0 0 3px white,0 0 0 5px #667eea;}
+.lvpicker-close{margin-top:12px;background:none;border:2px solid #ddd;border-radius:50px;padding:9px 26px;font-family:'Fredoka One',cursive;font-size:1rem;color:#aaa;cursor:pointer;align-self:center;transition:.2s;}
+.lvpicker-close:hover{border-color:#e74c3c;color:#e74c3c;}
+/* MISC */
+.welcome-banner{background:linear-gradient(135deg,#2ecc71,#27ae60);color:white;border-radius:14px;padding:11px 18px;text-align:center;font-family:'Fredoka One',cursive;font-size:1.15rem;margin-bottom:8px;box-shadow:0 4px 12px rgba(46,204,113,.3);}
+.confetti-piece{position:fixed;width:10px;height:10px;border-radius:2px;pointer-events:none;z-index:9999;animation:confettiFall linear forwards;}
+@keyframes confettiFall{0%{transform:translateY(-50px) rotate(0deg);opacity:1}100%{transform:translateY(100vh) rotate(720deg);opacity:0}}
+@media(max-width:480px){.header h1{font-size:2.2rem;}.q-text{font-size:1.5rem;}.opt-btn{font-size:.98rem;padding:12px 6px;}}
+</style>
+</head>
+<body>
+<div id="app">
+  <div class="header">
+    <h1>🇮🇹 Ciao Naël !</h1>
+    <p class="sub">Apprends l'italien en jouant — 200 niveaux !</p>
+    <button class="reset-btn" onclick="resetGame()">🔄 Recommencer depuis le début</button>
+  </div>
+  <div class="level-row">
+    <button class="level-badge" id="lv-badge" onclick="openLvPicker()" title="Choisir un niveau">Niv. 1</button>
+    <span class="level-name" id="lv-name">🌱 Débutant</span>
+    <div class="progress-bar-wrap"><div class="progress-bar-fill" id="prog-fill" style="width:0%"></div></div>
+    <span class="score-badge" id="score-badge">0/15</span>
+    <span class="perfect-badge" id="perfect-badge">15/15 requis</span>
+  </div>
+  <div id="banner-area"></div>
+  <div class="card" id="q-card">
+    <div class="cat-tag" id="cat-tag"></div>
+    <span class="q-emoji" id="q-emoji"></span>
+    <img class="art-img" id="art-img" style="display:none" alt="Oeuvre d'art">
+    <div class="q-text" id="q-text"></div>
+    <div class="q-hint" id="q-hint"></div>
+    <div class="options" id="options"></div>
+    <div class="feedback" id="feedback"></div>
+    <div class="perfect-warning" id="perfect-warning">⚠️ Il faut 15/15 pour passer au niveau suivant !</div>
+    <button class="next-btn" id="next-btn" onclick="nextQ()">Suivant ➡️</button>
+  </div>
+</div>
+
+<!-- LEVEL UP -->
+<div id="lu-screen">
+  <div id="lu-inner"></div>
+</div>
+
+<!-- MINIGAME -->
+<div id="mg-overlay">
+  <div class="mg-box">
+    <div class="mg-title" id="mg-title"></div>
+    <div class="mg-sub" id="mg-sub"></div>
+    <div id="mg-content"></div>
+    <div class="mg-result" id="mg-result"></div>
+    <button class="mg-close" id="mg-close" onclick="closeMG()">Continuer ! 🚀</button>
+  </div>
+</div>
+
+<!-- LEVEL PICKER -->
+<div id="lvpicker-overlay" onclick="if(event.target===this)closeLvPicker()">
+  <div class="lvpicker-box">
+    <div class="lvpicker-title">🗺️ Choisir un niveau</div>
+    <div class="lvpicker-sub">Appuie sur un niveau pour y aller directement !</div>
+    <input class="lvpicker-search" id="lvpicker-search" type="number" min="1" max="200" placeholder="Tape un numéro (1-200)...">
+    <div class="lvpicker-grid" id="lvpicker-grid"></div>
+    <button class="lvpicker-close" onclick="closeLvPicker()">✖ Fermer</button>
+  </div>
+</div>
+
+<script>
+
+// ═══════════════════════════════════════════════
+// LEVEL DEFINITIONS (200 levels)
+// ═══════════════════════════════════════════════
+// Each level band defines: name, choices, types allowed, theme focus
+// Perfect score (15/15) required to advance
+
+function getLevelMeta(n){
+  if(n<=5)  return {name:'🌱 Débutant',col:'#2ecc71',choices:3,types:['word'],band:1};
+  if(n<=10) return {name:'🌿 Apprenti',col:'#27ae60',choices:3,types:['word'],band:2};
+  if(n<=20) return {name:'📗 Élève',col:'#16a085',choices:4,types:['word'],band:3};
+  if(n<=30) return {name:'⭐ Intermédiaire',col:'#f1c40f',choices:4,types:['word','reverse'],band:4};
+  if(n<=40) return {name:'🌟 Confirmé',col:'#e67e22',choices:4,types:['word','reverse'],band:5};
+  if(n<=50) return {name:'🔥 Avancé 1',col:'#e74c3c',choices:4,types:['word','reverse','sentence'],band:6};
+  if(n<=60) return {name:'💪 Avancé 2',col:'#c0392b',choices:4,types:['word','sentence'],band:7};
+  if(n<=70) return {name:'🎯 Expert 1',col:'#9b59b6',choices:4,types:['sentence','idiom'],band:8};
+  if(n<=80) return {name:'🏆 Expert 2',col:'#8e44ad',choices:4,types:['sentence','idiom'],band:9};
+  if(n<=90) return {name:'💎 Maître 1',col:'#2980b9',choices:4,types:['sentence','idiom','art'],band:10};
+  if(n<=100)return {name:'💎 Maître 2',col:'#1a5276',choices:4,types:['sentence','idiom','art'],band:11};
+  if(n<=120)return {name:'🌍 Explorateur',col:'#1abc9c',choices:4,types:['sentence','idiom','art'],band:12};
+  if(n<=140)return {name:'🎓 Savant',col:'#d35400',choices:4,types:['sentence','idiom','art'],band:13};
+  if(n<=160)return {name:'🚀 Virtuose',col:'#7d3c98',choices:4,types:['sentence','idiom','art','culture'],band:14};
+  if(n<=180)return {name:'👑 Champion',col:'#b7950b',choices:4,types:['sentence','idiom','art','culture'],band:15};
+  return     {name:'🏅 Maestro Supremo',col:'#922b21',choices:4,types:['sentence','idiom','art','culture'],band:16};
+}
+
+// ═══════════════════════════════════════════════
+// VOCABULARY DATABASE — all categories
+// ═══════════════════════════════════════════════
+// type:'word' → fr→it, type:'reverse' → it→fr
+
+const VOCAB = [
+  // ─── ANIMAUX ───
+  {cat:'🐾 Animaux',e:'🐱',fr:'chat',it:'gatto',w:['cane','pesce','uccello']},
+  {cat:'🐾 Animaux',e:'🐶',fr:'chien',it:'cane',w:['gatto','topo','cavallo']},
+  {cat:'🐾 Animaux',e:'🐟',fr:'poisson',it:'pesce',w:['gatto','cane','uccello']},
+  {cat:'🐾 Animaux',e:'🐦',fr:'oiseau',it:'uccello',w:['gatto','pesce','cane']},
+  {cat:'🐾 Animaux',e:'🐭',fr:'souris',it:'topo',w:['gatto','cane','uccello']},
+  {cat:'🐾 Animaux',e:'🐴',fr:'cheval',it:'cavallo',w:['mucca','cane','coniglio']},
+  {cat:'🐾 Animaux',e:'🐄',fr:'vache',it:'mucca',w:['cavallo','cane','topo']},
+  {cat:'🐾 Animaux',e:'🐇',fr:'lapin',it:'coniglio',w:['gatto','uccello','topo']},
+  {cat:'🐾 Animaux',e:'🦁',fr:'lion',it:'leone',w:['tigre','orso','elefante']},
+  {cat:'🐾 Animaux',e:'🐘',fr:'éléphant',it:'elefante',w:['leone','tigre','giraffa']},
+  {cat:'🐾 Animaux',e:'🦒',fr:'girafe',it:'giraffa',w:['elefante','zebra','scimmia']},
+  {cat:'🐾 Animaux',e:'🦓',fr:'zèbre',it:'zebra',w:['giraffa','elefante','scimmia']},
+  {cat:'🐾 Animaux',e:'🐒',fr:'singe',it:'scimmia',w:['leone','tigre','orso']},
+  {cat:'🐾 Animaux',e:'🐻',fr:'ours',it:'orso',w:['leone','tigre','lupo']},
+  {cat:'🐾 Animaux',e:'🐺',fr:'loup',it:'lupo',w:['orso','tigre','volpe']},
+  {cat:'🐾 Animaux',e:'🦊',fr:'renard',it:'volpe',w:['lupo','orso','leone']},
+  {cat:'🐾 Animaux',e:'🐸',fr:'grenouille',it:'rana',w:['serpente','lumaca','tartaruga']},
+  {cat:'🐾 Animaux',e:'🐢',fr:'tortue',it:'tartaruga',w:['rana','serpente','lucertola']},
+  {cat:'🐾 Animaux',e:'🐍',fr:'serpent',it:'serpente',w:['rana','tartaruga','lucertola']},
+  {cat:'🐾 Animaux',e:'🦋',fr:'papillon',it:'farfalla',w:['ape','coccinella','libellula']},
+  {cat:'🐾 Animaux',e:'🐝',fr:'abeille',it:'ape',w:['farfalla','coccinella','vespa']},
+  {cat:'🐾 Animaux',e:'🐞',fr:'coccinelle',it:'coccinella',w:['ape','farfalla','formica']},
+  {cat:'🐾 Animaux',e:'🐊',fr:'crocodile',it:'coccodrillo',w:['lucertola','rana','serpente']},
+  {cat:'🐾 Animaux',e:'🦅',fr:'aigle',it:'aquila',w:['uccello','colomba','pappagallo']},
+  {cat:'🐾 Animaux',e:'🦜',fr:'perroquet',it:'pappagallo',w:['aquila','colomba','gufo']},
+  {cat:'🐾 Animaux',e:'🦉',fr:'hibou',it:'gufo',w:['aquila','pappagallo','colomba']},
+  {cat:'🐾 Animaux',e:'🐬',fr:'dauphin',it:'delfino',w:['squalo','balena','polpo']},
+  {cat:'🐾 Animaux',e:'🦈',fr:'requin',it:'squalo',w:['delfino','balena','polpo']},
+  {cat:'🐾 Animaux',e:'🐙',fr:'pieuvre',it:'polpo',w:['squalo','delfino','balena']},
+  {cat:'🐾 Animaux',e:'🦔',fr:'hérisson',it:'riccio',w:['topo','volpe','talpa']},
+
+  // ─── NOURRITURE ───
+  {cat:'🍕 Nourriture',e:'🍕',fr:'pizza',it:'pizza',w:['pasta','pane','torta']},
+  {cat:'🍕 Nourriture',e:'🍝',fr:'pâtes',it:'pasta',w:['pizza','riso','pane']},
+  {cat:'🍕 Nourriture',e:'🍎',fr:'pomme',it:'mela',w:['pera','uva','banana']},
+  {cat:'🍕 Nourriture',e:'🍊',fr:'orange',it:'arancia',w:['mela','limone','pesca']},
+  {cat:'🍕 Nourriture',e:'🍋',fr:'citron',it:'limone',w:['arancia','pesca','ciliegia']},
+  {cat:'🍕 Nourriture',e:'🍌',fr:'banane',it:'banana',w:['mela','pera','uva']},
+  {cat:'🍕 Nourriture',e:'🍇',fr:'raisins',it:'uva',w:['mela','pera','ciliegia']},
+  {cat:'🍕 Nourriture',e:'🍓',fr:'fraise',it:'fragola',w:['ciliegia','lampone','mirtillo']},
+  {cat:'🍕 Nourriture',e:'🍒',fr:'cerise',it:'ciliegia',w:['fragola','lampone','pesca']},
+  {cat:'🍕 Nourriture',e:'🍑',fr:'pêche',it:'pesca',w:['ciliegia','albicocca','limone']},
+  {cat:'🍕 Nourriture',e:'🍦',fr:'glace',it:'gelato',w:['torta','biscotto','cioccolato']},
+  {cat:'🍕 Nourriture',e:'🎂',fr:'gâteau',it:'torta',w:['biscotto','gelato','cioccolato']},
+  {cat:'🍕 Nourriture',e:'🍫',fr:'chocolat',it:'cioccolato',w:['torta','biscotto','caramella']},
+  {cat:'🍕 Nourriture',e:'🍬',fr:'bonbon',it:'caramella',w:['cioccolato','biscotto','torta']},
+  {cat:'🍕 Nourriture',e:'🍪',fr:'biscuit',it:'biscotto',w:['torta','caramella','cioccolato']},
+  {cat:'🍕 Nourriture',e:'💧',fr:'eau',it:'acqua',w:['latte','succo','tè']},
+  {cat:'🍕 Nourriture',e:'🥛',fr:'lait',it:'latte',w:['acqua','succo','tè']},
+  {cat:'🍕 Nourriture',e:'🧃',fr:'jus',it:'succo',w:['acqua','latte','tè']},
+  {cat:'🍕 Nourriture',e:'🍵',fr:'thé',it:'tè',w:['acqua','latte','succo']},
+  {cat:'🍕 Nourriture',e:'🧀',fr:'fromage',it:'formaggio',w:['burro','pane','prosciutto']},
+  {cat:'🍕 Nourriture',e:'🥚',fr:'œuf',it:'uovo',w:['formaggio','burro','latte']},
+  {cat:'🍕 Nourriture',e:'🍞',fr:'pain',it:'pane',w:['pasta','pizza','riso']},
+  {cat:'🍕 Nourriture',e:'🍚',fr:'riz',it:'riso',w:['pasta','pane','pizza']},
+  {cat:'🍕 Nourriture',e:'🥩',fr:'viande',it:'carne',w:['pesce','pollo','prosciutto']},
+  {cat:'🍕 Nourriture',e:'🍗',fr:'poulet',it:'pollo',w:['carne','pesce','prosciutto']},
+  {cat:'🍕 Nourriture',e:'🥕',fr:'carotte',it:'carota',w:['pomodoro','cipolla','patata']},
+  {cat:'🍕 Nourriture',e:'🍅',fr:'tomate',it:'pomodoro',w:['carota','cipolla','patata']},
+  {cat:'🍕 Nourriture',e:'🥔',fr:'pomme de terre',it:'patata',w:['carota','pomodoro','cipolla']},
+  {cat:'🍕 Nourriture',e:'🧅',fr:'oignon',it:'cipolla',w:['carota','patata','aglio']},
+  {cat:'🍕 Nourriture',e:'🌽',fr:'maïs',it:'mais',w:['patata','carota','cipolla']},
+
+  // ─── COULEURS ───
+  {cat:'🎨 Couleurs',e:'🔴',fr:'rouge',it:'rosso',w:['blu','verde','giallo']},
+  {cat:'🎨 Couleurs',e:'🔵',fr:'bleu',it:'blu',w:['rosso','verde','viola']},
+  {cat:'🎨 Couleurs',e:'🟡',fr:'jaune',it:'giallo',w:['rosso','arancione','verde']},
+  {cat:'🎨 Couleurs',e:'🟢',fr:'vert',it:'verde',w:['giallo','blu','rosso']},
+  {cat:'🎨 Couleurs',e:'🟠',fr:'orange',it:'arancione',w:['giallo','rosso','rosa']},
+  {cat:'🎨 Couleurs',e:'🟣',fr:'violet',it:'viola',w:['rosa','blu','indaco']},
+  {cat:'🎨 Couleurs',e:'🩷',fr:'rose',it:'rosa',w:['viola','rosso','bianco']},
+  {cat:'🎨 Couleurs',e:'⬛',fr:'noir',it:'nero',w:['bianco','grigio','marrone']},
+  {cat:'🎨 Couleurs',e:'⬜',fr:'blanc',it:'bianco',w:['nero','grigio','rosa']},
+  {cat:'🎨 Couleurs',e:'🟤',fr:'marron',it:'marrone',w:['grigio','nero','verde']},
+  {cat:'🎨 Couleurs',e:'🩶',fr:'gris',it:'grigio',w:['marrone','nero','bianco']},
+  {cat:'🎨 Couleurs',e:'🩵',fr:'bleu ciel',it:'azzurro',w:['blu','verde','grigio']},
+  {cat:'🎨 Couleurs',e:'🟫',fr:'beige',it:'beige',w:['marrone','grigio','bianco']},
+
+  // ─── CHIFFRES ───
+  {cat:'🔢 Chiffres',e:'1️⃣',fr:'un',it:'uno',w:['due','tre','quattro']},
+  {cat:'🔢 Chiffres',e:'2️⃣',fr:'deux',it:'due',w:['uno','tre','cinque']},
+  {cat:'🔢 Chiffres',e:'3️⃣',fr:'trois',it:'tre',w:['due','quattro','sei']},
+  {cat:'🔢 Chiffres',e:'4️⃣',fr:'quatre',it:'quattro',w:['tre','cinque','sette']},
+  {cat:'🔢 Chiffres',e:'5️⃣',fr:'cinq',it:'cinque',w:['quattro','sei','otto']},
+  {cat:'🔢 Chiffres',e:'6️⃣',fr:'six',it:'sei',w:['cinque','sette','dieci']},
+  {cat:'🔢 Chiffres',e:'7️⃣',fr:'sept',it:'sette',w:['sei','otto','nove']},
+  {cat:'🔢 Chiffres',e:'8️⃣',fr:'huit',it:'otto',w:['sette','nove','dieci']},
+  {cat:'🔢 Chiffres',e:'9️⃣',fr:'neuf',it:'nove',w:['otto','dieci','cinque']},
+  {cat:'🔢 Chiffres',e:'🔟',fr:'dix',it:'dieci',w:['nove','otto','sei']},
+  {cat:'🔢 Chiffres',e:'1️⃣1️⃣',fr:'onze',it:'undici',w:['dodici','tredici','dieci']},
+  {cat:'🔢 Chiffres',e:'1️⃣2️⃣',fr:'douze',it:'dodici',w:['undici','tredici','quattordici']},
+  {cat:'🔢 Chiffres',e:'2️⃣0️⃣',fr:'vingt',it:'venti',w:['dieci','trenta','quindici']},
+  {cat:'🔢 Chiffres',e:'3️⃣0️⃣',fr:'trente',it:'trenta',w:['venti','quaranta','dieci']},
+  {cat:'🔢 Chiffres',e:'1️⃣0️⃣0️⃣',fr:'cent',it:'cento',w:['mille','venti','cinquanta']},
+
+  // ─── FAMILLE ───
+  {cat:'👨‍👩‍👧 Famille',e:'👩',fr:'maman',it:'mamma',w:['papà','nonna','sorella']},
+  {cat:'👨‍👩‍👧 Famille',e:'👨',fr:'papa',it:'papà',w:['mamma','nonno','fratello']},
+  {cat:'👨‍👩‍👧 Famille',e:'👵',fr:'grand-mère',it:'nonna',w:['nonno','zia','mamma']},
+  {cat:'👨‍👩‍👧 Famille',e:'👴',fr:'grand-père',it:'nonno',w:['nonna','zio','papà']},
+  {cat:'👨‍👩‍👧 Famille',e:'👧',fr:'sœur',it:'sorella',w:['fratello','figlia','cugina']},
+  {cat:'👨‍👩‍👧 Famille',e:'👦',fr:'frère',it:'fratello',w:['sorella','figlio','cugino']},
+  {cat:'👨‍👩‍👧 Famille',e:'👩‍❤️‍👨',fr:'tante',it:'zia',w:['zio','mamma','nonna']},
+  {cat:'👨‍👩‍👧 Famille',e:'🧑',fr:'oncle',it:'zio',w:['zia','papà','nonno']},
+  {cat:'👨‍👩‍👧 Famille',e:'👶',fr:'bébé',it:'bambino',w:['figlio','fratello','cugino']},
+  {cat:'👨‍👩‍👧 Famille',e:'👫',fr:'ami',it:'amico',w:['fratello','cugino','figlio']},
+  {cat:'👨‍👩‍👧 Famille',e:'🧒',fr:'cousin',it:'cugino',w:['fratello','amico','figlio']},
+  {cat:'👨‍👩‍👧 Famille',e:'👨‍👩‍👧‍👦',fr:'famille',it:'famiglia',w:['amici','parenti','fratelli']},
+
+  // ─── CORPS ───
+  {cat:'🖐️ Corps',e:'👁️',fr:'œil',it:'occhio',w:['naso','bocca','orecchio']},
+  {cat:'🖐️ Corps',e:'👃',fr:'nez',it:'naso',w:['occhio','bocca','mano']},
+  {cat:'🖐️ Corps',e:'👄',fr:'bouche',it:'bocca',w:['naso','dente','lingua']},
+  {cat:'🖐️ Corps',e:'👂',fr:'oreille',it:'orecchio',w:['occhio','naso','bocca']},
+  {cat:'🖐️ Corps',e:'🖐️',fr:'main',it:'mano',w:['piede','braccio','dito']},
+  {cat:'🖐️ Corps',e:'🦶',fr:'pied',it:'piede',w:['mano','gamba','dito']},
+  {cat:'🖐️ Corps',e:'💪',fr:'bras',it:'braccio',w:['gamba','mano','spalla']},
+  {cat:'🖐️ Corps',e:'🦵',fr:'jambe',it:'gamba',w:['braccio','piede','ginocchio']},
+  {cat:'🖐️ Corps',e:'🧠',fr:'tête',it:'testa',w:['occhio','naso','bocca']},
+  {cat:'🖐️ Corps',e:'🦷',fr:'dent',it:'dente',w:['bocca','testa','lingua']},
+  {cat:'🖐️ Corps',e:'👈',fr:'doigt',it:'dito',w:['mano','piede','braccio']},
+  {cat:'🖐️ Corps',e:'💜',fr:'cœur',it:'cuore',w:['stomaco','polmone','fegato']},
+  {cat:'🖐️ Corps',e:'🫁',fr:'ventre',it:'pancia',w:['schiena','petto','collo']},
+  {cat:'🖐️ Corps',e:'🦴',fr:'dos',it:'schiena',w:['pancia','petto','collo']},
+
+  // ─── MAISON ───
+  {cat:'🏠 Maison',e:'🏠',fr:'maison',it:'casa',w:['appartamento','palazzo','villa']},
+  {cat:'🏠 Maison',e:'🚪',fr:'porte',it:'porta',w:['finestra','muro','tetto']},
+  {cat:'🏠 Maison',e:'🪟',fr:'fenêtre',it:'finestra',w:['porta','muro','tetto']},
+  {cat:'🏠 Maison',e:'🛏️',fr:'lit',it:'letto',w:['divano','sedia','tavolo']},
+  {cat:'🏠 Maison',e:'🪑',fr:'chaise',it:'sedia',w:['tavolo','letto','divano']},
+  {cat:'🏠 Maison',e:'🛋️',fr:'canapé',it:'divano',w:['sedia','letto','tavolo']},
+  {cat:'🏠 Maison',e:'🪞',fr:'miroir',it:'specchio',w:['quadro','lampada','tappeto']},
+  {cat:'🏠 Maison',e:'💡',fr:'lampe',it:'lampada',w:['specchio','quadro','tappeto']},
+  {cat:'🏠 Maison',e:'🛁',fr:'baignoire',it:'vasca',w:['doccia','bagno','specchio']},
+  {cat:'🏠 Maison',e:'🚽',fr:'toilettes',it:'bagno',w:['vasca','doccia','camera']},
+  {cat:'🏠 Maison',e:'🍳',fr:'cuisine',it:'cucina',w:['bagno','camera','salotto']},
+  {cat:'🏠 Maison',e:'🛗',fr:'escalier',it:'scala',w:['ascensore','corridoio','tetto']},
+  {cat:'🏠 Maison',e:'🔑',fr:'clé',it:'chiave',w:['serratura','porta','lucchetto']},
+  {cat:'🏠 Maison',e:'📦',fr:'boîte',it:'scatola',w:['borsa','valigia','zaino']},
+
+  // ─── NATURE ───
+  {cat:'🌿 Nature',e:'🌸',fr:'fleur',it:'fiore',w:['fiume','foresta','foglia']},
+  {cat:'🌿 Nature',e:'🌳',fr:'arbre',it:'albero',w:['foglia','fiore','ramo']},
+  {cat:'🌿 Nature',e:'🍃',fr:'feuille',it:'foglia',w:['albero','fiore','ramo']},
+  {cat:'🌿 Nature',e:'☀️',fr:'soleil',it:'sole',w:['luna','stelle','nuvola']},
+  {cat:'🌿 Nature',e:'🌙',fr:'lune',it:'luna',w:['sole','stelle','nuvola']},
+  {cat:'🌿 Nature',e:'⭐',fr:'étoile',it:'stella',w:['luna','sole','nuvola']},
+  {cat:'🌿 Nature',e:'☁️',fr:'nuage',it:'nuvola',w:['sole','luna','vento']},
+  {cat:'🌿 Nature',e:'🌧️',fr:'pluie',it:'pioggia',w:['neve','vento','temporale']},
+  {cat:'🌿 Nature',e:'❄️',fr:'neige',it:'neve',w:['pioggia','ghiaccio','grandine']},
+  {cat:'🌿 Nature',e:'🌊',fr:'mer',it:'mare',w:['lago','fiume','oceano']},
+  {cat:'🌿 Nature',e:'🏔️',fr:'montagne',it:'montagna',w:['collina','vulcano','roccia']},
+  {cat:'🌿 Nature',e:'🌋',fr:'volcan',it:'vulcano',w:['montagna','collina','roccia']},
+  {cat:'🌿 Nature',e:'🏝️',fr:'île',it:'isola',w:['penisola','costa','spiaggia']},
+  {cat:'🌿 Nature',e:'🏖️',fr:'plage',it:'spiaggia',w:['mare','lago','isola']},
+  {cat:'🌿 Nature',e:'🌵',fr:'cactus',it:'cactus',w:['fiore','albero','palma']},
+  {cat:'🌿 Nature',e:'🌴',fr:'palmier',it:'palma',w:['albero','pino','cactus']},
+  {cat:'🌿 Nature',e:'🍄',fr:'champignon',it:'fungo',w:['fiore','foglia','ramo']},
+  {cat:'🌿 Nature',e:'🌈',fr:'arc-en-ciel',it:'arcobaleno',w:['sole','pioggia','nuvola']},
+
+  // ─── MÉTÉO ───
+  {cat:'🌤️ Météo',e:'🌡️',fr:'chaud',it:'caldo',w:['freddo','fresco','tiepido']},
+  {cat:'🌤️ Météo',e:'🥶',fr:'froid',it:'freddo',w:['caldo','fresco','tiepido']},
+  {cat:'🌤️ Météo',e:'💨',fr:'vent',it:'vento',w:['pioggia','neve','sole']},
+  {cat:'🌤️ Météo',e:'⛈️',fr:'orage',it:'temporale',w:['pioggia','neve','vento']},
+  {cat:'🌤️ Météo',e:'🌫️',fr:'brouillard',it:'nebbia',w:['nuvola','pioggia','vento']},
+
+  // ─── VÊTEMENTS ───
+  {cat:'👗 Vêtements',e:'👕',fr:'t-shirt',it:'maglietta',w:['camicia','giacca','maglione']},
+  {cat:'👗 Vêtements',e:'👖',fr:'pantalon',it:'pantaloni',w:['gonna','shorts','jeans']},
+  {cat:'👗 Vêtements',e:'👗',fr:'robe',it:'vestito',w:['gonna','maglietta','pantaloni']},
+  {cat:'👗 Vêtements',e:'🧥',fr:'manteau',it:'cappotto',w:['giacca','maglione','impermeabile']},
+  {cat:'👗 Vêtements',e:'👟',fr:'chaussures',it:'scarpe',w:['stivali','sandali','pantofole']},
+  {cat:'👗 Vêtements',e:'🧢',fr:'chapeau',it:'cappello',w:['berretto','sciarpa','guanti']},
+  {cat:'👗 Vêtements',e:'🧤',fr:'gants',it:'guanti',w:['sciarpa','cappello','calzini']},
+  {cat:'👗 Vêtements',e:'🧣',fr:'écharpe',it:'sciarpa',w:['guanti','cappello','calzini']},
+  {cat:'👗 Vêtements',e:'🩴',fr:'sandales',it:'sandali',w:['scarpe','stivali','pantofole']},
+  {cat:'👗 Vêtements',e:'👒',fr:'casquette',it:'berretto',w:['cappello','sciarpa','guanti']},
+
+  // ─── ÉCOLE ───
+  {cat:'🎒 École',e:'📚',fr:'livre',it:'libro',w:['quaderno','matita','penna']},
+  {cat:'🎒 École',e:'📓',fr:'cahier',it:'quaderno',w:['libro','matita','penna']},
+  {cat:'🎒 École',e:'✏️',fr:'crayon',it:'matita',w:['penna','libro','quaderno']},
+  {cat:'🎒 École',e:'🖊️',fr:'stylo',it:'penna',w:['matita','libro','quaderno']},
+  {cat:'🎒 École',e:'🎒',fr:'sac à dos',it:'zaino',w:['borsa','valigia','sacca']},
+  {cat:'🎒 École',e:'📐',fr:'règle',it:'righello',w:['squadra','compasso','gomma']},
+  {cat:'🎒 École',e:'🧹',fr:'gomme',it:'gomma',w:['matita','righello','penna']},
+  {cat:'🎒 École',e:'✂️',fr:'ciseaux',it:'forbici',w:['colla','nastro','righello']},
+  {cat:'🎒 École',e:'🖍️',fr:'crayon de couleur',it:'pastello',w:['matita','penna','gessetto']},
+  {cat:'🎒 École',e:'🔬',fr:'tableau',it:'lavagna',w:['banco','cattedra','sedia']},
+  {cat:'🎒 École',e:'🏫',fr:'école',it:'scuola',w:['università','biblioteca','palestra']},
+  {cat:'🎒 École',e:'👩‍🏫',fr:'professeur',it:'maestra',w:['direttrice','bidella','mamma']},
+
+  // ─── TRANSPORT ───
+  {cat:'🚗 Transport',e:'🚗',fr:'voiture',it:'macchina',w:['bicicletta','moto','autobus']},
+  {cat:'🚗 Transport',e:'🚌',fr:'bus',it:'autobus',w:['macchina','treno','metro']},
+  {cat:'🚗 Transport',e:'🚂',fr:'train',it:'treno',w:['autobus','macchina','metro']},
+  {cat:'🚗 Transport',e:'✈️',fr:'avion',it:'aereo',w:['treno','barca','elicottero']},
+  {cat:'🚗 Transport',e:'⛵',fr:'bateau',it:'barca',w:['aereo','treno','elicottero']},
+  {cat:'🚗 Transport',e:'🚲',fr:'vélo',it:'bicicletta',w:['macchina','moto','monopattino']},
+  {cat:'🚗 Transport',e:'🛵',fr:'scooter',it:'motorino',w:['moto','bicicletta','macchina']},
+  {cat:'🚁',fr:'hélicoptère',it:'elicottero',cat:'🚗 Transport',e:'🚁',w:['aereo','barca','treno']},
+  {cat:'🚗 Transport',e:'🚀',fr:'fusée',it:'razzo',w:['aereo','elicottero','satellite']},
+  {cat:'🚗 Transport',e:'🛳️',fr:'navire',it:'nave',w:['barca','sottomarino','traghetto']},
+
+  // ─── TEMPS ───
+  {cat:'⏰ Temps',e:'🌅',fr:'matin',it:'mattina',w:['pomeriggio','sera','notte']},
+  {cat:'⏰ Temps',e:'🌇',fr:'après-midi',it:'pomeriggio',w:['mattina','sera','notte']},
+  {cat:'⏰ Temps',e:'🌆',fr:'soir',it:'sera',w:['mattina','pomeriggio','notte']},
+  {cat:'⏰ Temps',e:'🌙',fr:'nuit',it:'notte',w:['sera','mattina','pomeriggio']},
+  {cat:'⏰ Temps',e:'📅',fr:'aujourd\'hui',it:'oggi',w:['ieri','domani','dopodomani']},
+  {cat:'⏰ Temps',e:'⬅️',fr:'hier',it:'ieri',w:['oggi','domani','dopodomani']},
+  {cat:'⏰ Temps',e:'➡️',fr:'demain',it:'domani',w:['oggi','ieri','dopodomani']},
+  {cat:'⏰ Temps',e:'📆',fr:'lundi',it:'lunedì',w:['martedì','mercoledì','giovedì']},
+  {cat:'⏰ Temps',e:'📆',fr:'mardi',it:'martedì',w:['lunedì','mercoledì','giovedì']},
+  {cat:'⏰ Temps',e:'📆',fr:'mercredi',it:'mercoledì',w:['lunedì','martedì','giovedì']},
+  {cat:'⏰ Temps',e:'📆',fr:'jeudi',it:'giovedì',w:['lunedì','mercoledì','venerdì']},
+  {cat:'⏰ Temps',e:'📆',fr:'vendredi',it:'venerdì',w:['giovedì','sabato','domenica']},
+  {cat:'⏰ Temps',e:'🎉',fr:'samedi',it:'sabato',w:['venerdì','domenica','lunedì']},
+  {cat:'⏰ Temps',e:'😴',fr:'dimanche',it:'domenica',w:['sabato','venerdì','lunedì']},
+  {cat:'⏰ Temps',e:'❄️',fr:'hiver',it:'inverno',w:['estate','primavera','autunno']},
+  {cat:'⏰ Temps',e:'🌸',fr:'printemps',it:'primavera',w:['estate','inverno','autunno']},
+  {cat:'⏰ Temps',e:'☀️',fr:'été',it:'estate',w:['primavera','inverno','autunno']},
+  {cat:'⏰ Temps',e:'🍂',fr:'automne',it:'autunno',w:['estate','primavera','inverno']},
+
+  // ─── ÉMOTIONS ───
+  {cat:'😊 Émotions',e:'😊',fr:'heureux',it:'felice',w:['triste','arrabbiato','spaventato']},
+  {cat:'😊 Émotions',e:'😢',fr:'triste',it:'triste',w:['felice','arrabbiato','sorpreso']},
+  {cat:'😡',fr:'en colère',it:'arrabbiato',cat:'😊 Émotions',e:'😡',w:['felice','triste','spaventato']},
+  {cat:'😊 Émotions',e:'😱',fr:'effrayé',it:'spaventato',w:['felice','triste','arrabbiato']},
+  {cat:'😊 Émotions',e:'😮',fr:'surpris',it:'sorpreso',w:['felice','triste','spaventato']},
+  {cat:'😊 Émotions',e:'😴',fr:'fatigué',it:'stanco',w:['felice','energico','sveglio']},
+  {cat:'😊 Émotions',e:'🤒',fr:'malade',it:'malato',w:['sano','stanco','felice']},
+  {cat:'😊 Émotions',e:'😍',fr:'amoureux',it:'innamorato',w:['felice','triste','geloso']},
+  {cat:'😊 Émotions',e:'🤩',fr:'émerveillé',it:'meravigliato',w:['sorpreso','felice','curioso']},
+  {cat:'😊 Émotions',e:'🥱',fr:'ennuyé',it:'annoiato',w:['stanco','triste','arrabbiato']},
+
+  // ─── SPORTS & LOISIRS ───
+  {cat:'⚽ Sports',e:'⚽',fr:'football',it:'calcio',w:['basket','nuoto','ciclismo']},
+  {cat:'⚽ Sports',e:'🏀',fr:'basket',it:'basket',w:['calcio','tennis','nuoto']},
+  {cat:'⚽ Sports',e:'🎾',fr:'tennis',it:'tennis',w:['calcio','nuoto','basket']},
+  {cat:'⚽ Sports',e:'🏊',fr:'natation',it:'nuoto',w:['calcio','tennis','ginnastica']},
+  {cat:'⚽ Sports',e:'🚴',fr:'cyclisme',it:'ciclismo',w:['nuoto','tennis','corsa']},
+  {cat:'⚽ Sports',e:'🏃',fr:'course',it:'corsa',w:['nuoto','ciclismo','ginnastica']},
+  {cat:'⚽ Sports',e:'🎮',fr:'jeux vidéo',it:'videogiochi',w:['giochi','sport','musica']},
+  {cat:'⚽ Sports',e:'🎨',fr:'dessin',it:'disegno',w:['pittura','scultura','musica']},
+  {cat:'⚽ Sports',e:'📖',fr:'lecture',it:'lettura',w:['scrittura','disegno','musica']},
+  {cat:'⚽ Sports',e:'🎵',fr:'musique',it:'musica',w:['danza','teatro','cinema']},
+  {cat:'⚽ Sports',e:'💃',fr:'danse',it:'danza',w:['musica','teatro','sport']},
+  {cat:'⚽ Sports',e:'🎭',fr:'théâtre',it:'teatro',w:['cinema','musica','danza']},
+  {cat:'⚽ Sports',e:'🎬',fr:'cinéma',it:'cinema',w:['teatro','musica','danza']},
+
+  // ─── MÉTIERS ───
+  {cat:'👩‍⚕️ Métiers',e:'👩‍⚕️',fr:'médecin',it:'dottore',w:['infermiere','farmacista','dentista']},
+  {cat:'👩‍⚕️ Métiers',e:'👩‍🏫',fr:'enseignant',it:'insegnante',w:['dottore','avvocato','ingegnere']},
+  {cat:'👩‍⚕️ Métiers',e:'👨‍🍳',fr:'cuisinier',it:'cuoco',w:['panettiere','cameriere','pizzaiolo']},
+  {cat:'👩‍⚕️ Métiers',e:'👨‍🚒',fr:'pompier',it:'pompiere',w:['poliziotto','soldato','dottore']},
+  {cat:'👩‍⚕️ Métiers',e:'👮',fr:'policier',it:'poliziotto',w:['pompiere','soldato','dottore']},
+  {cat:'👩‍⚕️ Métiers',e:'👨‍🎨',fr:'artiste',it:'artista',w:['musicista','scrittore','attore']},
+  {cat:'👩‍⚕️ Métiers',e:'🧑‍🚀',fr:'astronaute',it:'astronauta',w:['pilota','ingegnere','scienziato']},
+
+  // ─── PAYS & VILLES ───
+  {cat:'🌍 Pays',e:'🇮🇹',fr:'Italie',it:'Italia',w:['Francia','Spagna','Portogallo']},
+  {cat:'🌍 Pays',e:'🇫🇷',fr:'France',it:'Francia',w:['Italia','Spagna','Belgio']},
+  {cat:'🌍 Pays',e:'🇪🇸',fr:'Espagne',it:'Spagna',w:['Francia','Italia','Portogallo']},
+  {cat:'🌍 Pays',e:'🇩🇪',fr:'Allemagne',it:'Germania',w:['Francia','Austria','Svizzera']},
+  {cat:'🌍 Pays',e:'🇧🇷',fr:'Brésil',it:'Brasile',w:['Argentina','Colombia','Cile']},
+  {cat:'🌍 Pays',e:'🌆',fr:'Rome',it:'Roma',w:['Milano','Napoli','Venezia']},
+  {cat:'🌍 Pays',e:'🌆',fr:'Milan',it:'Milano',w:['Roma','Napoli','Firenze']},
+  {cat:'🌍 Pays',e:'🌆',fr:'Venise',it:'Venezia',w:['Roma','Milano','Napoli']},
+  {cat:'🌍 Pays',e:'🌆',fr:'Florence',it:'Firenze',w:['Roma','Milano','Venezia']},
+  {cat:'🌍 Pays',e:'🌆',fr:'Paris',it:'Parigi',w:['Londra','Berlino','Madrid']},
+
+  // ─── FÊTES ───
+  {cat:'🎉 Fêtes',e:'🎄',fr:'Noël',it:'Natale',w:['Pasqua','Capodanno','Carnevale']},
+  {cat:'🎉 Fêtes',e:'🐣',fr:'Pâques',it:'Pasqua',w:['Natale','Capodanno','Carnevale']},
+  {cat:'🎉 Fêtes',e:'🎆',fr:'Nouvel An',it:'Capodanno',w:['Natale','Pasqua','Carnevale']},
+  {cat:'🎉 Fêtes',e:'🎭',fr:'Carnaval',it:'Carnevale',w:['Natale','Pasqua','Capodanno']},
+  {cat:'🎉 Fêtes',e:'🎂',fr:'anniversaire',it:'compleanno',w:['onomastico','festa','Natale']},
+  {cat:'🎉 Fêtes',e:'🎁',fr:'cadeau',it:'regalo',w:['sorpresa','giocattolo','torta']},
+];
+
+// ═══════════════════════════════════════════════
+// PHRASES (bands 4-8)
+// ═══════════════════════════════════════════════
+const PHRASES = [
+  // Salutations
+  {cat:'💬 Phrases',e:'👋',fr:'Bonjour !',it:'Ciao !',w:['Arrivederci !','Buonasera !','Prego !']},
+  {cat:'💬 Phrases',e:'👋',fr:'Au revoir !',it:'Arrivederci !',w:['Ciao !','Buongiorno !','Prego !']},
+  {cat:'💬 Phrases',e:'☀️',fr:'Bonjour (le matin) !',it:'Buongiorno !',w:['Buonanotte !','Buonasera !','Ciao !']},
+  {cat:'💬 Phrases',e:'🌇',fr:'Bonsoir !',it:'Buonasera !',w:['Buongiorno !','Buonanotte !','Ciao !']},
+  {cat:'💬 Phrases',e:'🌙',fr:'Bonne nuit !',it:'Buonanotte !',w:['Buongiorno !','Buonasera !','Ciao !']},
+  {cat:'💬 Phrases',e:'😊',fr:'Merci !',it:'Grazie !',w:['Prego !','Scusa !','Per favore !']},
+  {cat:'💬 Phrases',e:'🙏',fr:'S\'il vous plaît',it:'Per favore',w:['Prego','Grazie','Scusa']},
+  {cat:'💬 Phrases',e:'😊',fr:'De rien !',it:'Prego !',w:['Grazie !','Scusa !','Per favore !']},
+  {cat:'💬 Phrases',e:'😢',fr:'Pardon !',it:'Scusa !',w:['Prego !','Grazie !','Per favore !']},
+  {cat:'💬 Phrases',e:'❓',fr:'Comment tu t\'appelles ?',it:'Come ti chiami ?',w:['Come stai ?','Quanti anni hai ?','Dove abiti ?']},
+  {cat:'💬 Phrases',e:'❓',fr:'Comment tu vas ?',it:'Come stai ?',w:['Come ti chiami ?','Dove abiti ?','Cosa fai ?']},
+  {cat:'💬 Phrases',e:'🎂',fr:'Tu as quel âge ?',it:'Quanti anni hai ?',w:['Come ti chiami ?','Come stai ?','Dove sei ?']},
+  // Expressions du quotidien
+  {cat:'💬 Phrases',e:'😋',fr:'J\'ai faim',it:'Ho fame',w:['Ho sete','Ho sonno','Sto bene']},
+  {cat:'💬 Phrases',e:'💧',fr:'J\'ai soif',it:'Ho sete',w:['Ho fame','Ho freddo','Ho caldo']},
+  {cat:'💬 Phrases',e:'😴',fr:'J\'ai sommeil',it:'Ho sonno',w:['Ho fame','Ho sete','Ho paura']},
+  {cat:'💬 Phrases',e:'😊',fr:'Je vais bien',it:'Sto bene',w:['Sto male','Ho fame','Mi dispiace']},
+  {cat:'💬 Phrases',e:'❄️',fr:'J\'ai froid',it:'Ho freddo',w:['Ho caldo','Ho fame','Ho sete']},
+  {cat:'💬 Phrases',e:'🔥',fr:'J\'ai chaud',it:'Ho caldo',w:['Ho freddo','Ho sonno','Ho paura']},
+  {cat:'💬 Phrases',e:'😱',fr:'J\'ai peur',it:'Ho paura',w:['Ho caldo','Ho fame','Mi piace']},
+  {cat:'💬 Phrases',e:'❤️',fr:'J\'aime ça',it:'Mi piace',w:['Mi dispiace','Ho fame','Sto bene']},
+  {cat:'💬 Phrases',e:'😢',fr:'Je suis désolé',it:'Mi dispiace',w:['Mi piace','Sto bene','Ho fame']},
+  {cat:'💬 Phrases',e:'🎂',fr:'Bon anniversaire !',it:'Buon compleanno !',w:['Buona fortuna !','Buon viaggio !','Felice anno nuovo !']},
+  {cat:'💬 Phrases',e:'🎉',fr:'Bonne chance !',it:'Buona fortuna !',w:['Buon compleanno !','Buon viaggio !','Buona serata !']},
+  {cat:'💬 Phrases',e:'✈️',fr:'Bon voyage !',it:'Buon viaggio !',w:['Buona fortuna !','Buon compleanno !','Buona serata !']},
+  {cat:'💬 Phrases',e:'🏫',fr:'Je vais à l\'école',it:'Vado a scuola',w:['Vado a casa','Vado al parco','Vado in bagno']},
+  {cat:'💬 Phrases',e:'🍕',fr:'Je mange une pizza',it:'Mangio una pizza',w:['Voglio una pizza','Mi piace la pizza','Ho una pizza']},
+  {cat:'💬 Phrases',e:'📚',fr:'Je lis un livre',it:'Leggo un libro',w:['Ho un libro','Voglio un libro','Scrivo un libro']},
+  {cat:'💬 Phrases',e:'🎨',fr:'Je dessine',it:'Disegno',w:['Scrivo','Canto','Ballo']},
+  {cat:'💬 Phrases',e:'🎵',fr:'Je chante',it:'Canto',w:['Ballo','Gioco','Disegno']},
+  {cat:'💬 Phrases',e:'⚽',fr:'Je joue au football',it:'Gioco a calcio',w:['Guardo il calcio','Corro a calcio','Mi piace il calcio']},
+  {cat:'💬 Phrases',e:'🌧️',fr:'Il pleut',it:'Piove',w:['Nevica','Fa caldo','Fa bello']},
+  {cat:'💬 Phrases',e:'❄️',fr:'Il neige',it:'Nevica',w:['Piove','Fa freddo','Fa bello']},
+  {cat:'💬 Phrases',e:'😊',fr:'C\'est très beau !',it:'È molto bello !',w:['È molto grande !','È molto buono !','È molto brutto !']},
+  {cat:'💬 Phrases',e:'🤩',fr:'Que c\'est bon !',it:'Che buono !',w:['Che bello !','Che brutto !','Che grande !']},
+  {cat:'💬 Phrases',e:'🥰',fr:'Je t\'aime (à quelqu\'un qu\'on aime)',it:'Ti amo',w:['Ti voglio bene','Mi manchi','Mi piaci']},
+  {cat:'💬 Phrases',e:'💛',fr:'Je t\'aime (famille / amis)',it:'Ti voglio bene',w:['Ti amo','Mi manchi','Mi piaci']},
+  {cat:'💬 Phrases',e:'🌞',fr:'Il fait beau aujourd\'hui',it:'Oggi fa bello',w:['Oggi fa freddo','Oggi piove','Oggi fa caldo']},
+];
+
+// ═══════════════════════════════════════════════
+// EXPRESSIONS IDIOMATIQUES
+// ═══════════════════════════════════════════════
+const IDIOMS = [
+  {cat:'🇮🇹 Expressions',e:'🐺',fr:'"Bonne chance !" (litt. dans la gueule du loup)',it:'In bocca al lupo !',w:['Buona fortuna !','Che bello !','Forza !'],expl:'Les Italiens disent "in bocca al lupo" pour souhaiter bonne chance — comme notre "merde" au théâtre !'},
+  {cat:'🇮🇹 Expressions',e:'🦋',fr:'Avoir des papillons dans le ventre',it:'Avere le farfalle nello stomaco',w:['Avere fame','Avere paura','Avere freddo'],expl:'Quand on est très excité ou amoureux, on a des papillons dans le ventre !'},
+  {cat:'🇮🇹 Expressions',e:'🌧️',fr:'Il pleut des cordes',it:'Piove a catinelle',w:['Fa molto freddo','C\'è tempesta','Piove poco'],expl:'"Catinelle" sont de grands bassins — il pleut tellement qu\'on dirait qu\'on verse des bassins d\'eau !'},
+  {cat:'🇮🇹 Expressions',e:'🧀',fr:'Tomber à pic (litt. le fromage sur les pâtes)',it:'Essere come il cacio sui maccheroni',w:['Essere in ritardo','Arrivare troppo presto','Non servire a nulla'],expl:'Le fromage sur les pâtes, c\'est parfait ! Donc cette expression signifie "arriver au bon moment".'},
+  {cat:'🇮🇹 Expressions',e:'😴',fr:'Dormir comme un loir',it:'Dormire come un ghiro',w:['Dormire poco','Non dormire','Dormire bene'],expl:'Le loir est un petit animal qui dort très longtemps — comme quelqu\'un qui dort très profondément !'},
+  {cat:'🇮🇹 Expressions',e:'🐔',fr:'Avoir la chair de poule',it:'Avere la pelle d\'oca',w:['Avere freddo','Avere fame','Avere paura'],expl:'En français on dit "chair de poule", en italien on dit "peau d\'oie" — les deux parlent d\'un animal !'},
+  {cat:'🇮🇹 Expressions',e:'🌙',fr:'À la saint-glinglin (litt. aux calendes grecques)',it:'Alle calende greche',w:['Subito','Presto','Domani'],expl:'Les Grecs anciens n\'avaient pas de "calendes" — donc ça ne viendra jamais !'},
+  {cat:'🇮🇹 Expressions',e:'🌅',fr:'Le monde appartient à ceux qui se lèvent tôt',it:'Il mattino ha l\'oro in bocca',w:['Dormire fa bene','È meglio svegliarsi tardi','La notte è bella'],expl:'"Le matin a l\'or dans la bouche" — celui qui se lève tôt a plus de chances !'},
+  {cat:'🇮🇹 Expressions',e:'👁️',fr:'Coup de foudre (litt. coup de foudre)',it:'Colpo di fulmine',w:['Innamoramento lento','Amicizia profonda','Grande simpatia'],expl:'En italien aussi, le coup de foudre amoureux s\'appelle "colpo di fulmine" — un coup d\'éclair !'},
+  {cat:'🇮🇹 Expressions',e:'🍷',fr:'Tout est bien qui finit bien',it:'Tutto è bene quel che finisce bene',w:['Non è finita bene','È andata male','Speriamo bene'],expl:'Cette expression existe aussi en français — elle vient du titre d\'une pièce de Shakespeare !'},
+  {cat:'🇮🇹 Expressions',e:'🐟',fr:'Être comme un poisson dans l\'eau',it:'Sentirsi come un pesce nell\'acqua',w:['Sentirsi a disagio','Avere difficoltà','Non capire niente'],expl:'Quand on est parfaitement à l\'aise quelque part, on est "comme un poisson dans l\'eau" !'},
+  {cat:'🇮🇹 Expressions',e:'🎭',fr:'Faire semblant (litt. faire finta)',it:'Fare finta',w:['Fare davvero','Essere sincero','Dire la verità'],expl:'"Fare finta" signifie faire semblant, comme jouer la comédie !'},
+  {cat:'🇮🇹 Expressions',e:'🌹',fr:'Chaque rose a ses épines',it:'Ogni rosa ha le sue spine',w:['Le rose non pungono','Tutto è perfetto','Non ci sono problemi'],expl:'Rien n\'est parfait — même les belles roses ont des épines !'},
+  {cat:'🇮🇹 Expressions',e:'🏃',fr:'À toute vitesse (litt. à toute vapeur)',it:'A tutto vapore',w:['Piano piano','Con calma','Lentamente'],expl:'Les anciennes locomotives allaient "à toute vapeur" quand elles étaient au maximum !'},
+  {cat:'🇮🇹 Expressions',e:'🤫',fr:'Motus et bouche cousue !',it:'Acqua in bocca !',w:['Parla ad alta voce !','Racconta tutto !','Non tacere !'],expl:'"De l\'eau dans la bouche" — avec la bouche pleine d\'eau, impossible de parler !'},
+];
+
+// ═══════════════════════════════════════════════
+// ART & CULTURE QUESTIONS (with real Wikimedia images)
+// ═══════════════════════════════════════════════
+const ART_QUESTIONS = [
+  {cat:"🎨 Art",type:"art",mode:"title",
+   question:"Comment s'appelle ce célèbre tableau ?",
+   img:"https://upload.wikimedia.org/wikipedia/commons/thumb/e/ec/Mona_Lisa%2C_by_Leonardo_da_Vinci%2C_from_C2RMF_retouched.jpg/402px-Mona_Lisa%2C_by_Leonardo_da_Vinci%2C_from_C2RMF_retouched.jpg",
+   correct:"La Joconde",w:["La Nuit étoilée","La Création d'Adam","Le Cri"],
+   artist:"Léonard de Vinci",year:"1503-1519",museum:"Musée du Louvre, Paris",
+   fact:"La Joconde est le tableau le plus célèbre au monde, gardée sous verre au Louvre !"},
+  {cat:"🎨 Art",type:"art",mode:"title",
+   question:"Comment s'appelle ce célèbre tableau ?",
+   img:"https://upload.wikimedia.org/wikipedia/commons/thumb/e/ea/Van_Gogh_-_Starry_Night_-_Google_Art_Project.jpg/800px-Van_Gogh_-_Starry_Night_-_Google_Art_Project.jpg",
+   correct:"La Nuit étoilée",w:["La Joconde","Les Tournesols","Le Cri"],
+   artist:"Vincent van Gogh",year:"1889",museum:"MoMA, New York",
+   fact:"Van Gogh a peint La Nuit étoilée depuis la fenêtre de sa chambre à l'asile !"},
+  {cat:"🎨 Art",type:"art",mode:"title",
+   question:"Comment s'appelle ce célèbre tableau ?",
+   img:"https://upload.wikimedia.org/wikipedia/commons/thumb/5/5b/Michelangelo_-_Creation_of_Adam_%28cropped%29.jpg/800px-Michelangelo_-_Creation_of_Adam_%28cropped%29.jpg",
+   correct:"La Création d'Adam",w:["Le Jugement dernier","La Sixtine","La Pietà"],
+   artist:"Michel-Ange",year:"1508-1512",museum:"Chapelle Sixtine, Rome",
+   fact:"Michel-Ange a mis 4 ans à peindre le plafond de la Chapelle Sixtine !"},
+  {cat:"🎨 Art",type:"art",mode:"title",
+   question:"Comment s'appelle ce célèbre tableau ?",
+   img:"https://upload.wikimedia.org/wikipedia/commons/thumb/c/c5/Edvard_Munch%2C_1893%2C_The_Scream%2C_oil%2C_tempera_and_pastel_on_cardboard%2C_91_x_73_cm%2C_National_Gallery_of_Norway.jpg/600px-Edvard_Munch%2C_1893%2C_The_Scream%2C_oil%2C_tempera_and_pastel_on_cardboard%2C_91_x_73_cm%2C_National_Gallery_of_Norway.jpg",
+   correct:"Le Cri",w:["La Nuit étoilée","La Joconde","La Mélancolie"],
+   artist:"Edvard Munch",year:"1893",museum:"Galerie nationale, Oslo",
+   fact:"Munch a dit qu'il a été inspiré par un coucher de soleil qui a rendu le ciel rouge sang !"},
+  {cat:"🎨 Art",type:"art",mode:"title",
+   question:"Comment s'appelle ce célèbre tableau ?",
+   img:"https://upload.wikimedia.org/wikipedia/commons/thumb/3/3c/Sandro_Botticelli_-_La_nascita_di_Venere_-_Google_Art_Project_-_edited.jpg/800px-Sandro_Botticelli_-_La_nascita_di_Venere_-_Google_Art_Project_-_edited.jpg",
+   correct:"La Naissance de Vénus",w:["Le Printemps","Vénus endormie","La Grâce"],
+   artist:"Sandro Botticelli",year:"1484-1486",museum:"Galerie des Offices, Florence",
+   fact:"Ce tableau de Botticelli est conservé à Florence — la ville de la Renaissance italienne !"},
+  {cat:"🎨 Art",type:"art",mode:"title",
+   question:"Comment s'appelle ce célèbre tableau ?",
+   img:"https://upload.wikimedia.org/wikipedia/commons/thumb/d/d7/Meisje_met_de_parel.jpg/600px-Meisje_met_de_parel.jpg",
+   correct:"La Jeune Fille à la perle",w:["La Joconde","Madame X","Cécilia Gallerani"],
+   artist:"Johannes Vermeer",year:"1665",museum:"Mauritshuis, La Haye",
+   fact:"On l'appelle parfois la Joconde du Nord ! On ne sait pas qui était cette jeune fille."},
+  {cat:"🎨 Art",type:"art",mode:"title",
+   question:"Comment s'appelle ce célèbre tableau ?",
+   img:"https://upload.wikimedia.org/wikipedia/commons/thumb/4/4b/Van_Gogh_-_Sunflowers_-_VGM_F458.jpg/600px-Van_Gogh_-_Sunflowers_-_VGM_F458.jpg",
+   correct:"Les Tournesols",w:["Les Iris","La Nuit étoilée","Les Bleuets"],
+   artist:"Vincent van Gogh",year:"1888",museum:"National Gallery, Londres",
+   fact:"Van Gogh a peint plusieurs versions des Tournesols pour décorer la chambre de son ami Gauguin !"},
+  {cat:"🎨 Art",type:"art",mode:"title",
+   question:"Comment s'appelle ce célèbre tableau ?",
+   img:"https://upload.wikimedia.org/wikipedia/commons/thumb/e/ec/Las_Meninas%2C_by_Diego_Vel%C3%A1zquez%2C_from_Prado_in_Google_Earth.jpg/600px-Las_Meninas%2C_by_Diego_Vel%C3%A1zquez%2C_from_Prado_in_Google_Earth.jpg",
+   correct:"Les Ménines",w:["La Famille royale","L'Infante","La Cour d'Espagne"],
+   artist:"Diego Vélasquez",year:"1656",museum:"Musée du Prado, Madrid",
+   fact:"Dans ce tableau, le peintre se représente lui-même en train de peindre !"},
+  {cat:"🎨 Art",type:"art",mode:"title",
+   question:"Comment s'appelle ce célèbre tableau ?",
+   img:"https://upload.wikimedia.org/wikipedia/commons/thumb/a/a8/Raffael_058.jpg/600px-Raffael_058.jpg",
+   correct:"L'École d'Athènes",w:["La Dispute","Le Parnasse","La Chapelle Sixtine"],
+   artist:"Raphaël",year:"1509-1511",museum:"Musées du Vatican, Rome",
+   fact:"Dans ce tableau, Raphaël a représenté des dizaines de philosophes grecs célèbres !"},
+  {cat:"🎨 Art",type:"art",mode:"title",
+   question:"Comment s'appelle ce célèbre tableau ?",
+   img:"https://upload.wikimedia.org/wikipedia/commons/thumb/4/46/Vincent_van_Gogh_-_Field_with_Irises_near_Arles_-_Van_Gogh_Museum_-_s0049V1962.jpg/800px-Vincent_van_Gogh_-_Field_with_Irises_near_Arles_-_Van_Gogh_Museum_-_s0049V1962.jpg",
+   correct:"Les Iris",w:["Les Tournesols","La Nuit étoilée","Le Cri"],
+   artist:"Vincent van Gogh",year:"1889",museum:"Musée Van Gogh, Amsterdam",
+   fact:"Van Gogh a peint Les Iris dans le jardin de l'hôpital psychiatrique de Saint-Rémy !"},
+  {cat:"🎨 Art",type:"art",mode:"painter",
+   question:"Qui a peint ce célèbre tableau ?",
+   img:"https://upload.wikimedia.org/wikipedia/commons/thumb/e/ea/Van_Gogh_-_Starry_Night_-_Google_Art_Project.jpg/800px-Van_Gogh_-_Starry_Night_-_Google_Art_Project.jpg",
+   correct:"Vincent van Gogh",w:["Claude Monet","Paul Gauguin","Paul Cézanne"],
+   title:"La Nuit étoilée",year:"1889",museum:"MoMA, New York",
+   fact:"Van Gogh a peint plus de 900 tableaux en seulement 10 ans de carrière !"},
+  {cat:"🎨 Art",type:"art",mode:"painter",
+   question:"Qui a peint ce célèbre tableau ?",
+   img:"https://upload.wikimedia.org/wikipedia/commons/thumb/e/ec/Mona_Lisa%2C_by_Leonardo_da_Vinci%2C_from_C2RMF_retouched.jpg/402px-Mona_Lisa%2C_by_Leonardo_da_Vinci%2C_from_C2RMF_retouched.jpg",
+   correct:"Léonard de Vinci",w:["Michel-Ange","Raphaël","Sandro Botticelli"],
+   title:"La Joconde",year:"1503-1519",museum:"Musée du Louvre, Paris",
+   fact:"Léonard de Vinci était aussi ingénieur, scientifique, musicien et inventeur !"},
+  {cat:"🎨 Art",type:"art",mode:"painter",
+   question:"Qui a peint ce célèbre tableau ?",
+   img:"https://upload.wikimedia.org/wikipedia/commons/thumb/3/3c/Sandro_Botticelli_-_La_nascita_di_Venere_-_Google_Art_Project_-_edited.jpg/800px-Sandro_Botticelli_-_La_nascita_di_Venere_-_Google_Art_Project_-_edited.jpg",
+   correct:"Sandro Botticelli",w:["Léonard de Vinci","Raphaël","Titien"],
+   title:"La Naissance de Vénus",year:"1484-1486",museum:"Galerie des Offices, Florence",
+   fact:"Botticelli était l'un des plus grands peintres de la Renaissance italienne !"},
+  {cat:"🎨 Art",type:"art",mode:"painter",
+   question:"Qui a peint ce célèbre tableau ?",
+   img:"https://upload.wikimedia.org/wikipedia/commons/thumb/c/c5/Edvard_Munch%2C_1893%2C_The_Scream%2C_oil%2C_tempera_and_pastel_on_cardboard%2C_91_x_73_cm%2C_National_Gallery_of_Norway.jpg/600px-Edvard_Munch%2C_1893%2C_The_Scream%2C_oil%2C_tempera_and_pastel_on_cardboard%2C_91_x_73_cm%2C_National_Gallery_of_Norway.jpg",
+   correct:"Edvard Munch",w:["Pablo Picasso","Salvador Dalí","Gustav Klimt"],
+   title:"Le Cri",year:"1893",museum:"Galerie nationale, Oslo",
+   fact:"Edvard Munch était un peintre norvégien né en 1863."},
+  {cat:"🎨 Art",type:"art",mode:"painter",
+   question:"Qui a peint ce célèbre tableau ?",
+   img:"https://upload.wikimedia.org/wikipedia/commons/thumb/5/5b/Michelangelo_-_Creation_of_Adam_%28cropped%29.jpg/800px-Michelangelo_-_Creation_of_Adam_%28cropped%29.jpg",
+   correct:"Michel-Ange",w:["Léonard de Vinci","Raphaël","Titien"],
+   title:"La Création d'Adam",year:"1508-1512",museum:"Chapelle Sixtine, Rome",
+   fact:"Michel-Ange préférait la sculpture à la peinture — le Pape l'a forcé à peindre !"},
+  {cat:"🎨 Art",type:"art",mode:"painter",
+   question:"Qui a peint ce célèbre tableau ?",
+   img:"https://upload.wikimedia.org/wikipedia/commons/thumb/4/4b/Van_Gogh_-_Sunflowers_-_VGM_F458.jpg/600px-Van_Gogh_-_Sunflowers_-_VGM_F458.jpg",
+   correct:"Vincent van Gogh",w:["Paul Gauguin","Paul Cézanne","Georges Seurat"],
+   title:"Les Tournesols",year:"1888",museum:"National Gallery, Londres",
+   fact:"Le jaune était la couleur préférée de Van Gogh — il représentait la chaleur et le bonheur !"},
+  {cat:"🎨 Art",type:"art",mode:"painter",
+   question:"Qui a peint ce célèbre tableau ?",
+   img:"https://upload.wikimedia.org/wikipedia/commons/thumb/d/d7/Meisje_met_de_parel.jpg/600px-Meisje_met_de_parel.jpg",
+   correct:"Johannes Vermeer",w:["Rembrandt van Rijn","Frans Hals","Jan Steen"],
+   title:"La Jeune Fille à la perle",year:"1665",museum:"Mauritshuis, La Haye",
+   fact:"Vermeer était un maître de la lumière — regarde comme elle illumine le visage !"},
+  {cat:"🎨 Art",type:"art",mode:"painter",
+   question:"Qui a peint ce célèbre tableau ?",
+   img:"https://upload.wikimedia.org/wikipedia/commons/thumb/e/ec/Las_Meninas%2C_by_Diego_Vel%C3%A1zquez%2C_from_Prado_in_Google_Earth.jpg/600px-Las_Meninas%2C_by_Diego_Vel%C3%A1zquez%2C_from_Prado_in_Google_Earth.jpg",
+   correct:"Diego Vélasquez",w:["Francisco Goya","Bartolomé Murillo","El Greco"],
+   title:"Les Ménines",year:"1656",museum:"Musée du Prado, Madrid",
+   fact:"Vélasquez était le peintre officiel du roi d'Espagne Philippe IV !"},
+  {cat:"🎨 Art",type:"art",mode:"painter",
+   question:"Qui a peint ce célèbre tableau ?",
+   img:"https://upload.wikimedia.org/wikipedia/commons/thumb/a/a8/Raffael_058.jpg/600px-Raffael_058.jpg",
+   correct:"Raphaël",w:["Michel-Ange","Léonard de Vinci","Titien"],
+   title:"L'École d'Athènes",year:"1509-1511",museum:"Musées du Vatican, Rome",
+   fact:"Raphaël est mort à seulement 37 ans mais il a laissé des chefs-d'oeuvre pour l'éternité !"},
+  {cat:"🎨 Art",type:"art",mode:"painter",
+   question:"Qui a peint ce célèbre tableau ?",
+   img:"https://upload.wikimedia.org/wikipedia/commons/thumb/4/46/Vincent_van_Gogh_-_Field_with_Irises_near_Arles_-_Van_Gogh_Museum_-_s0049V1962.jpg/800px-Vincent_van_Gogh_-_Field_with_Irises_near_Arles_-_Van_Gogh_Museum_-_s0049V1962.jpg",
+   correct:"Vincent van Gogh",w:["Claude Monet","Pierre-Auguste Renoir","Camille Pissarro"],
+   title:"Les Iris",year:"1889",museum:"Musée Van Gogh, Amsterdam",
+   fact:"Van Gogh a peint Les Iris dans le jardin de l'hôpital où il se soignait !"}
+];
+// ═══════════════════════════════════════════════
+// MINI-GAME DATA
+// ═══════════════════════════════════════════════
+const MEM_SETS = [
+  [{emoji:'🐱',word:'gatto'},{emoji:'🐶',word:'cane'},{emoji:'🍕',word:'pizza'},{emoji:'🍎',word:'mela'},{emoji:'🔴',word:'rosso'},{emoji:'🔵',word:'blu'},{emoji:'👩',word:'mamma'},{emoji:'💧',word:'acqua'}],
+  [{emoji:'🐴',word:'cavallo'},{emoji:'🦋',word:'farfalla'},{emoji:'🌸',word:'fiore'},{emoji:'☀️',word:'sole'},{emoji:'🌙',word:'luna'},{emoji:'🏠',word:'casa'},{emoji:'📚',word:'libro'},{emoji:'✏️',word:'matita'}],
+  [{emoji:'🦁',word:'leone'},{emoji:'🐘',word:'elefante'},{emoji:'🍋',word:'limone'},{emoji:'⭐',word:'stella'},{emoji:'🎂',word:'torta'},{emoji:'🚗',word:'macchina'},{emoji:'❄️',word:'neve'},{emoji:'🌊',word:'mare'}],
+  [{emoji:'🐸',word:'rana'},{emoji:'🦊',word:'volpe'},{emoji:'🍇',word:'uva'},{emoji:'🧀',word:'formaggio'},{emoji:'🚌',word:'autobus'},{emoji:'👗',word:'vestito'},{emoji:'🎵',word:'musica'},{emoji:'🏆',word:'campione'}],
+];
+
+const BAL_SETS = [
+  [{emoji:'🐶',q:'Chien ?',correct:'cane',wrong:['gatto','pesce','uccello']},{emoji:'🍎',q:'Pomme ?',correct:'mela',wrong:['pera','uva','banana']},{emoji:'🔵',q:'Bleu ?',correct:'blu',wrong:['rosso','verde','giallo']},{emoji:'1️⃣',q:'Un ?',correct:'uno',wrong:['due','tre','quattro']},{emoji:'👩',q:'Maman ?',correct:'mamma',wrong:['papà','nonna','sorella']},{emoji:'💧',q:'Eau ?',correct:'acqua',wrong:['latte','succo','tè']},{emoji:'🟡',q:'Jaune ?',correct:'giallo',wrong:['verde','blu','rosso']}],
+  [{emoji:'🦋',q:'Papillon ?',correct:'farfalla',wrong:['ape','lucertola','serpente']},{emoji:'☀️',q:'Soleil ?',correct:'sole',wrong:['luna','stella','nuvola']},{emoji:'🏠',q:'Maison ?',correct:'casa',wrong:['porta','finestra','tetto']},{emoji:'📚',q:'Livre ?',correct:'libro',wrong:['quaderno','matita','penna']},{emoji:'🌙',q:'Lune ?',correct:'luna',wrong:['sole','stella','nuvola']},{emoji:'⭐',q:'Étoile ?',correct:'stella',wrong:['luna','sole','nuvola']},{emoji:'🌊',q:'Mer ?',correct:'mare',wrong:['lago','fiume','oceano']}],
+  [{emoji:'🦁',q:'Lion ?',correct:'leone',wrong:['tigre','orso','lupo']},{emoji:'❄️',q:'Neige ?',correct:'neve',wrong:['pioggia','ghiaccio','vento']},{emoji:'🎂',q:'Gâteau ?',correct:'torta',wrong:['biscotto','gelato','caramella']},{emoji:'🚗',q:'Voiture ?',correct:'macchina',wrong:['bicicletta','moto','autobus']},{emoji:'🌸',q:'Fleur ?',correct:'fiore',wrong:['albero','foglia','ramo']},{emoji:'🧀',q:'Fromage ?',correct:'formaggio',wrong:['burro','pane','uovo']},{emoji:'💪',q:'Bras ?',correct:'braccio',wrong:['gamba','mano','piede']}],
+];
+
+const WB_SETS = [
+  [{emoji:'🐱',word:'GATTO',fr:'chat',hint:'Un animal qui fait miaou'},{emoji:'🍕',word:'PIZZA',fr:'pizza',hint:'Un plat italien délicieux'},{emoji:'🏠',word:'CASA',fr:'maison',hint:'On y habite'},{emoji:'☀️',word:'SOLE',fr:'soleil',hint:'Il brille le jour'},{emoji:'🌙',word:'LUNA',fr:'lune',hint:'Elle brille la nuit'},{emoji:'📚',word:'LIBRO',fr:'livre',hint:'On le lit pour apprendre'}],
+  [{emoji:'🌸',word:'FIORE',fr:'fleur',hint:'Elle pousse dans les jardins'},{emoji:'🍎',word:'MELA',fr:'pomme',hint:'Un fruit rouge ou vert'},{emoji:'🐶',word:'CANE',fr:'chien',hint:'Il fait "ouaf !"'},{emoji:'🌊',word:'MARE',fr:'mer',hint:'Elle est bleue et salée'},{emoji:'⭐',word:'STELLA',fr:'étoile',hint:'Elle brille dans le ciel la nuit'},{emoji:'🦋',word:'FARFALLA',fr:'papillon',hint:'Il vole de fleur en fleur'}],
+  [{emoji:'🏔️',word:'MONTAGNA',fr:'montagne',hint:'Elle est très haute'},{emoji:'❄️',word:'NEVE',fr:'neige',hint:'Elle est blanche et froide'},{emoji:'🌈',word:'ARCOBALENO',fr:'arc-en-ciel',hint:'Il apparaît après la pluie'},{emoji:'🎂',word:'TORTA',fr:'gâteau',hint:'On le mange à l\'anniversaire'},{emoji:'🚗',word:'MACCHINA',fr:'voiture',hint:'Elle a 4 roues'},{emoji:'🦁',word:'LEONE',fr:'lion',hint:'Le roi des animaux'}],
+];
+
+const SB_SETS = [
+  [
+    {fr:'Je mange une pizza',words:['Mangio','una','pizza','oggi'],correct:['Mangio','una','pizza']},
+    {fr:'J\'ai un chien',words:['Ho','un','gatto','cane'],correct:['Ho','un','cane']},
+    {fr:'Bonjour je m\'appelle Naël',words:['Ciao','mi','chiamo','Naël','bene'],correct:['Ciao','mi','chiamo','Naël']},
+    {fr:'Je vais à l\'école',words:['Vado','a','casa','scuola'],correct:['Vado','a','scuola']},
+    {fr:'J\'ai faim',words:['Ho','fame','sete','molto'],correct:['Ho','fame']},
+  ],
+  [
+    {fr:'Je lis un livre',words:['Leggo','scrivo','un','libro'],correct:['Leggo','un','libro']},
+    {fr:'Il fait beau aujourd\'hui',words:['Oggi','ieri','fa','bello','freddo'],correct:['Oggi','fa','bello']},
+    {fr:'Je joue au football',words:['Gioco','a','calcio','nuoto'],correct:['Gioco','a','calcio']},
+    {fr:'J\'aime les pizzas',words:['Mi','piacciono','le','pizze','pasta'],correct:['Mi','piacciono','le','pizze']},
+    {fr:'Le soleil brille',words:['Il','sole','luna','splende'],correct:['Il','sole','splende']},
+  ],
+  [
+    {fr:'Je veux de la glace',words:['Voglio','un','gelato','pizza'],correct:['Voglio','un','gelato']},
+    {fr:'Ma maman cuisine bien',words:['La','mia','mamma','cucina','bene','male'],correct:['La','mia','mamma','cucina','bene']},
+    {fr:'Le chat est sur le lit',words:['Il','gatto','è','sul','letto','tavolo'],correct:['Il','gatto','è','sul','letto']},
+    {fr:'J\'aime beaucoup l\'Italie',words:['Amo','molto','l\'Italia','Francia'],correct:['Amo','molto','l\'Italia']},
+    {fr:'Bonne nuit Naël !',words:['Buonanotte','Naël','Ciao','dormì'],correct:['Buonanotte','Naël']},
+  ],
+];
+
+// ═══════════════════════════════════════════════
+// STATE & SAVE
+// ═══════════════════════════════════════════════
+const SAVE_KEY='ciao_nael_v2';
+let lvl=1, streak=0, errors=0, usedIdx={}, curQ=null, answered=false;
+let italianVoice=null;
+
+function saveGame(){try{localStorage.setItem(SAVE_KEY,JSON.stringify({lvl,streak,usedIdx}));}catch(e){}}
+function loadGame(){try{const r=localStorage.getItem(SAVE_KEY);if(!r)return false;const d=JSON.parse(r);lvl=d.lvl||1;streak=d.streak||0;usedIdx=d.usedIdx||{};return true;}catch(e){return false;}}
+function resetGame(){if(!confirm('Recommencer depuis le niveau 1 ?\nToute la progression de Naël sera effacée.'))return;try{localStorage.removeItem(SAVE_KEY);}catch(e){}lvl=1;streak=0;errors=0;usedIdx={};updateUI();nextQ();}
+
+// Safe speech synthesis — iOS Safari compatible
+function initVoice() {
+  try {
+    if (typeof speechSynthesis === 'undefined') return;
+    const voices = speechSynthesis.getVoices();
+    italianVoice = voices.find(v => v.lang && v.lang.startsWith('it')) || null;
+  } catch(e) {}
+}
+function speak(t) {
+  try {
+    if (typeof speechSynthesis === 'undefined') return;
+    speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(t);
+    u.lang = 'it-IT'; u.rate = 0.82; u.pitch = 1.1;
+    if (italianVoice) u.voice = italianVoice;
+    speechSynthesis.speak(u);
+  } catch(e) {}
+}
+function shuffle(a){const b=[...a];for(let i=b.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[b[i],b[j]]=[b[j],b[i]];}return b;}
+function spawnConfetti(n=70){const c=['#f1c40f','#e74c3c','#3498db','#2ecc71','#e67e22','#9b59b6','#e91e8c'];for(let i=0;i<n;i++){const p=document.createElement('div');p.className='confetti-piece';p.style.left=Math.random()*100+'vw';p.style.top='-20px';p.style.background=c[Math.floor(Math.random()*c.length)];p.style.animationDuration=(1.5+Math.random()*2)+'s';p.style.animationDelay=Math.random()+'s';p.style.borderRadius=Math.random()>.5?'50%':'2px';document.body.appendChild(p);setTimeout(()=>p.remove(),4000);}}
+
+const CAT_COL={
+  '🐾 Animaux':{bg:'#fff0f0',col:'#e74c3c'},'🍕 Nourriture':{bg:'#fff8f0',col:'#e67e22'},
+  '🎨 Couleurs':{bg:'#f8f0ff',col:'#9b59b6'},'🔢 Chiffres':{bg:'#f0f8ff',col:'#3498db'},
+  '👨‍👩‍👧 Famille':{bg:'#fff0f8',col:'#e91e8c'},'🖐️ Corps':{bg:'#f0fff4',col:'#2ecc71'},
+  '💬 Phrases':{bg:'#fffbf0',col:'#d4a017'},'🇮🇹 Expressions':{bg:'#e8f4fd',col:'#1a5276'},
+  '🌿 Nature':{bg:'#f0fff8',col:'#1abc9c'},'🌤️ Météo':{bg:'#e8f4fd',col:'#2980b9'},
+  '🏠 Maison':{bg:'#f0f4ff',col:'#3498db'},'🎒 École':{bg:'#fff5f0',col:'#e67e22'},
+  '⚽ Sports':{bg:'#f0ffff',col:'#16a085'},'👗 Vêtements':{bg:'#fdf0ff',col:'#8e44ad'},
+  '🚗 Transport':{bg:'#f0f7ff',col:'#2980b9'},'⏰ Temps':{bg:'#fff9f0',col:'#e67e22'},
+  '😊 Émotions':{bg:'#fff0f8',col:'#e91e8c'},'👩‍⚕️ Métiers':{bg:'#f0fff0',col:'#27ae60'},
+  '🌍 Pays':{bg:'#fff8f0',col:'#e67e22'},'🎉 Fêtes':{bg:'#fff0f0',col:'#e74c3c'},
+  '🎨 Art':{bg:'#fdf9f0',col:'#8e6914'},'🌍 Culture':{bg:'#f0f8ff',col:'#2471a3'},
+};
+
+// ═══════════════════════════════════════════════
+// QUESTION POOL FOR EACH LEVEL
+// ═══════════════════════════════════════════════
+function getPoolForLevel(n){
+  const meta=getLevelMeta(n);
+  const b=meta.band;
+  let pool=[];
+
+  // Words (always available)
+  if(b<=3) pool=[...VOCAB.filter(v=>v.cat.match(/Animaux|Nourriture|Couleurs|Chiffres|Famille/)).map(v=>({...v,type:'word'}))];
+  else if(b<=5) pool=[...VOCAB.map(v=>({...v,type:'word'}))];
+  else if(b<=7) pool=[...VOCAB.map(v=>({...v,type:'word'})),...VOCAB.slice(0,30).map(v=>({...v,type:'reverse'}))];
+  else pool=[...VOCAB.map(v=>({...v,type:'word'})),...VOCAB.map(v=>({...v,type:'reverse'}))];
+
+  // Phrases (band 3+ = level 15+)
+  if(b>=3) pool=[...pool,...PHRASES.map(p=>({...p,type:'sentence'}))];
+
+  // Idioms (band 4+ = level 25+)
+  if(b>=4) pool=[...pool,...IDIOMS.map(i=>({...i,type:'idiom'}))];
+
+  // Art (band 8+)
+  if(b>=8) pool=[...pool,...ART_QUESTIONS.map(a=>({...a,type:'art'}))];
+
+  // Culture (band 10+)
+  if(b>=10) pool=[...pool,...CULTURE.map(c=>({...c,type:'culture'}))];
+
+  return pool;
+}
+
+function getQ(){
+  const pool=getPoolForLevel(lvl);
+  if(!usedIdx[lvl])usedIdx[lvl]=[];
+  let av=pool.map((_,i)=>i).filter(i=>!usedIdx[lvl].includes(i));
+  if(av.length===0){usedIdx[lvl]=[];av=pool.map((_,i)=>i);}
+  const idx=av[Math.floor(Math.random()*av.length)];
+  usedIdx[lvl].push(idx);
+  return pool[idx];
+}
+
+// ═══════════════════════════════════════════════
+// UI
+// ═══════════════════════════════════════════════
+function updateUI(){
+  const meta=getLevelMeta(lvl);
+  document.getElementById('lv-badge').textContent='Niv. '+lvl;
+  document.getElementById('lv-badge').style.background=`linear-gradient(135deg,${meta.col},${meta.col}bb)`;
+  document.getElementById('lv-name').textContent=meta.name;
+  updateProg();
+}
+function updateProg(){
+  const p=(streak/15)*100;
+  document.getElementById('prog-fill').style.width=p+'%';
+  document.getElementById('score-badge').textContent=streak+'/15';
+  // Show perfect badge for higher levels
+  const pb=document.getElementById('perfect-badge');
+  pb.style.display=lvl>1?'inline-block':'none';
+}
+
+function nextQ(){
+  answered=false; errors=0;
+  document.getElementById('feedback').textContent='';
+  document.getElementById('feedback').className='feedback';
+  document.getElementById('next-btn').style.display='none';
+  document.getElementById('perfect-warning').style.display='none';
+  document.getElementById('art-img').style.display='none';
+  // Reset emoji and word highlight
+  const _prevHL=document.getElementById('q-word-highlight');
+  if(_prevHL)_prevHL.remove();
+  const _qe=document.getElementById('q-emoji');
+  _qe.style.display='block';_qe.style.fontSize='4.5rem';_qe.style.animation='bounce 1.8s infinite';_qe.style.margin='6px 0';
+
+  const q=getQ(); curQ=q;
+  const cc=CAT_COL[q.cat]||{bg:'#f5f5f5',col:'#555'};
+  const tag=document.getElementById('cat-tag');
+  tag.textContent=q.cat; tag.style.background=cc.bg; tag.style.color=cc.col;
+
+  // Art question
+  if(q.type==='art'){
+    document.getElementById('q-emoji').textContent='🎨';
+    const img=document.getElementById('art-img');
+    img.src=q.img; img.style.display='block';
+    img.onerror=()=>img.style.display='none';
+    document.getElementById('q-text').textContent=q.question;
+    // Show extra context depending on mode
+    if(q.mode==='painter') document.getElementById('q-hint').textContent='Tableau : "' + q.title + '" (' + q.year + ')';
+    else if(q.mode==='title') document.getElementById('q-hint').textContent='Peintre : ' + (q.artist||'') + (q.year?' ('+q.year+')':'');
+    else document.getElementById('q-hint').textContent='';
+    buildOptions([q.correct,...shuffle(q.w).slice(0,3)],q.correct,false);
+    return;
+  }
+
+  // Culture question
+  if(q.type==='culture'){
+    document.getElementById('q-emoji').textContent=q.e;
+    document.getElementById('q-text').textContent=q.fr;
+    document.getElementById('q-hint').textContent='(réponds en italien !)';
+    buildOptions([q.it,...shuffle(q.w).slice(0,3)],q.it,true);
+    return;
+  }
+
+  // Idiom
+  if(q.type==='idiom'){
+    document.getElementById('q-emoji').textContent=q.e;
+    document.getElementById('q-text').textContent=q.fr;
+    document.getElementById('q-hint').textContent='Quelle est la bonne expression italienne ?';
+    buildOptions([q.it,...shuffle(q.w).slice(0,3)],q.it,true);
+    return;
+  }
+
+  // Sentence
+  if(q.type==='sentence'){
+    document.getElementById('q-emoji').textContent=q.e;
+    document.getElementById('q-text').textContent='Comment dit-on en italien ?';
+    const sWordEl=document.createElement('div');
+    sWordEl.className='q-text word-to-translate';
+    sWordEl.id='q-word-highlight';
+    sWordEl.style.fontSize='1.4rem';
+    sWordEl.textContent='« '+q.fr+' »';
+    document.getElementById('q-text').insertAdjacentElement('afterend',sWordEl);
+    document.getElementById('q-hint').textContent='';
+    buildOptions([q.it,...shuffle(q.w).slice(0,3)],q.it,true);
+    return;
+  }
+
+  // Word or reverse
+  document.getElementById('q-emoji').style.display='none';
+  const prevHL=document.getElementById('q-word-highlight');
+  if(prevHL)prevHL.remove();
+  if(q.type==='reverse'){
+    document.getElementById('q-text').textContent='Que signifie en français ?';
+    const wordEl=document.createElement('div');
+    wordEl.className='q-text word-to-translate';
+    wordEl.id='q-word-highlight';
+    wordEl.textContent='« '+q.it+' »';
+    document.getElementById('q-text').insertAdjacentElement('afterend',wordEl);
+    document.getElementById('q-hint').textContent='';
+    const frWrong=shuffle(VOCAB.filter(v=>v.fr!==q.fr)).slice(0,3).map(v=>v.fr);
+    buildOptions([q.fr,...frWrong],q.fr,false);
+    speak(q.it);
+  } else {
+    const meta=getLevelMeta(lvl);
+    document.getElementById('q-text').textContent='Comment dit-on en italien ?';
+    const wordEl=document.createElement('div');
+    wordEl.className='q-text word-to-translate';
+    wordEl.id='q-word-highlight';
+    wordEl.textContent='« '+q.fr+' »';
+    document.getElementById('q-text').insertAdjacentElement('afterend',wordEl);
+    if(q.e){
+      const qe=document.getElementById('q-emoji');
+      qe.textContent=q.e;
+      qe.style.display='block';
+      qe.style.fontSize='2rem';
+      qe.style.animation='none';
+      qe.style.margin='2px 0 4px';
+    }
+    document.getElementById('q-hint').textContent='';
+    buildOptions([q.it,...shuffle(q.w).slice(0,meta.choices-1)],q.it,true);
+  }
+
+  // Animate card
+  const card=document.getElementById('q-card');
+  card.style.animation='none';void card.offsetWidth;card.style.animation='cardIn .35s cubic-bezier(.4,2,.6,1)';
+}
+
+function buildOptions(opts,correct,speakOnClick){
+  const od=document.getElementById('options');
+  od.innerHTML='';
+  const shuffled=shuffle(opts);
+  const cols=['#3498db','#e74c3c','#2ecc71','#e67e22'];
+  shuffled.forEach((opt,i)=>{
+    const btn=document.createElement('button');
+    btn.className='opt-btn'+(curQ.type==='art'?' art-opt':'');
+    btn.textContent=opt;
+    btn.style.background=cols[i]+'22';btn.style.color=cols[i];btn.style.borderColor=cols[i]+'55';
+    btn.onclick=()=>{if(speakOnClick&&curQ.type!=='art')speak(opt);checkA(btn,opt,correct);};
+    od.appendChild(btn);
+  });
+}
+
+// ═══════════════════════════════════════════════
+// CHECK ANSWER — 15/15 REQUIRED
+// ═══════════════════════════════════════════════
+function checkA(btn,answer,correct){
+  if(answered)return; answered=true;
+  document.querySelectorAll('.opt-btn').forEach(b=>b.disabled=true);
+
+  if(answer===correct){
+    btn.classList.add('correct');
+    streak++;
+    if(curQ.type==='idiom'&&curQ.expl){
+      document.getElementById('feedback').textContent='✅ '+rndGood()+' — '+curQ.expl;
+    } else if(curQ.type==='art'&&curQ.fact){
+      document.getElementById('feedback').textContent='✅ '+rndGood()+' — '+curQ.fact;
+    } else if(curQ.type==='culture'&&curQ.fact){
+      document.getElementById('feedback').textContent='✅ '+rndGood()+' — '+curQ.fact;
+    } else {
+      document.getElementById('feedback').textContent=rndGood();
+    }
+    document.getElementById('feedback').className='feedback good';
+    updateProg(); saveGame();
+    if(streak>=15){streak=0;updateProg();saveGame();setTimeout(showLU,900);}
+    else setTimeout(nextQ,curQ.type==='idiom'||curQ.type==='art'||curQ.type==='culture'?2800:1200);
+  } else {
+    errors++;
+    btn.classList.add('wrong');
+    document.querySelectorAll('.opt-btn').forEach(b=>{if(b.textContent===correct)b.classList.add('correct');});
+    streak=0; // Reset — must be PERFECT
+    updateProg(); saveGame();
+    document.getElementById('feedback').textContent='❌ C\'était : '+correct;
+    document.getElementById('feedback').className='feedback bad';
+    if(curQ.type!=='art'&&curQ.type!=='culture')setTimeout(()=>speak(correct),500);
+    document.getElementById('perfect-warning').style.display='block';
+    document.getElementById('next-btn').style.display='inline-block';
+  }
+}
+
+const GOODS=['🎉 Bravo Naël !','⭐ Perfetto !','🌟 Benissimo !','🎊 Ottimo !','🥳 Fantastico !','💪 Corretto !','🔥 Magnifico !','✨ Eccellente !','👏 Bravissimo !'];
+function rndGood(){return GOODS[Math.floor(Math.random()*GOODS.length)];}
+
+// ═══════════════════════════════════════════════
+// LEVEL UP / FAIL
+// ═══════════════════════════════════════════════
+function showLU(){
+  spawnConfetti(100);
+  const nextLv=Math.min(lvl+1,200);
+  const meta=getLevelMeta(nextLv);
+  const stars=['🌱','🌿','📗','⭐','🌟','🔥','💪','🎯','🏆','💎','💎','🌍','🎓','🚀','👑','🏅'];
+  const starI=Math.min(getLevelMeta(nextLv).band-1,stars.length-1);
+  document.getElementById('lu-inner').innerHTML=`
+    <div class="lu-box">
+      <div class="lu-star">${stars[starI]}</div>
+      <div class="lu-title">Niveau ${nextLv} débloqué !</div>
+      <div class="lu-desc">15 bonnes réponses d\'affilée — bravo Naël ! 🎉<br>Tu passes au niveau ${meta.name} !</div>
+      <button class="lu-btn" onclick="startMG()">🎮 Mini-jeu !</button>
+    </div>`;
+  document.getElementById('lu-screen').classList.add('active');
+}
+
+// ═══════════════════════════════════
+// MINI-GAMES (10 different games)
+// ═══════════════════════════════════
+
+// Game selector — cycles through 10 different games
+// ── MINI-GAME SELECTOR: random rotation, never repeats until all played ──
+const ALL_GAMES = [
+  'memory','balloons','sentencebuilder'
+];
+let mgQueue = [], lastMG = null;
+
+function pickNextGame() {
+  if (mgQueue.length === 0) {
+    mgQueue = shuffle([...ALL_GAMES]);
+    if (lastMG && mgQueue[0] === lastMG) mgQueue.push(mgQueue.shift());
+  }
+  lastMG = mgQueue.shift();
+  return lastMG;
+}
+
+function startMG() {
+  document.getElementById('lu-screen').classList.remove('active');
+  document.getElementById('mg-result').textContent = '';
+  document.getElementById('mg-close').style.display = 'none';
+  document.getElementById('mg-overlay').classList.add('active');
+  const game = pickNextGame();
+  const setIdx = Math.floor((lvl - 1) / 5) % 4;
+  switch (game) {
+    case 'memory':           launchMemory(MEM_SETS[setIdx % MEM_SETS.length]); break;
+    case 'balloons':         launchBalloons(BAL_SETS[setIdx % BAL_SETS.length]); break;
+    case 'sentencebuilder':  launchSentenceBuilder(SB_SETS[setIdx % SB_SETS.length]); break;
+    default:                 launchMemory(MEM_SETS[0]);
+  }
+  lvl = Math.min(lvl + 1, 200);
+  updateUI(); saveGame();
+}
+
+function closeMG() {
+  document.getElementById('mg-overlay').classList.remove('active');
+  nextQ();
+}
+
+// ─── GAME 1: MEMORY ───
+function launchMemory(pairs) {
+  document.getElementById('mg-title').textContent = '🧠 Jeu de Mémoire !';
+  document.getElementById('mg-sub').textContent = 'Retrouve les 8 paires emoji et mot (16 tuiles) !';
+  const cards = shuffle([...pairs.map(p=>({...p,type:'emoji'})),...pairs.map(p=>({...p,type:'word'}))]);
+  let flipped=[], matched=0, moves=0;
+  const info = document.createElement('div');
+  info.style.cssText = 'color:#aaa;font-size:.82rem;font-weight:700;margin-bottom:5px;';
+  info.textContent = '0 / 8 paires';
+  const grid = document.createElement('div');
+  grid.className = 'mem-grid'; grid.style.gridTemplateColumns = 'repeat(4,1fr)';
+  const c = document.getElementById('mg-content'); c.innerHTML = '';
+  c.appendChild(info); c.appendChild(grid);
+  cards.forEach(card => {
+    const el = document.createElement('button'); el.className = 'mem-card';
+    el.innerHTML = '<div class="mback">❓</div><div class="mfront">' + (card.type==='emoji'?card.emoji:card.word) + '</div>';
+    el.dataset.id = card.word;
+    el.onclick = () => {
+      if (el.classList.contains('flipped')||el.classList.contains('matched')||flipped.length>=2) return;
+      try { speak(card.word); } catch(e) {}
+      el.classList.add('flipped'); flipped.push(el);
+      if (flipped.length===2) {
+        moves++;
+        if (flipped[0].dataset.id===flipped[1].dataset.id&&flipped[0]!==flipped[1]) {
+          flipped.forEach(x=>x.classList.add('matched')); matched++; flipped=[];
+          info.textContent = matched + ' / 8 paires • ' + moves + ' tentatives';
+          if (matched===pairs.length) { document.getElementById('mg-result').textContent='🎉 Toutes les paires en '+moves+' tentatives !'; document.getElementById('mg-close').style.display='inline-block'; spawnConfetti(); }
+        } else {
+          const f=[...flipped]; setTimeout(()=>{f.forEach(x=>x.classList.remove('flipped'));flipped=[];},950);
+        }
+      }
+    };
+    grid.appendChild(el);
+  });
+}
+
+// ─── GAME 2: BALLOONS (bug fixed) ───
+function launchBalloons(qs) {
+  document.getElementById('mg-title').textContent = '🎈 Eclate les bons ballons !';
+  document.getElementById('mg-sub').textContent = 'Clique sur le ballon avec la bonne traduction !';
+  const questions = shuffle([...qs]);
+  let qi=0, score=0, balloonTimer=null;
+  const c = document.getElementById('mg-content'); c.innerHTML = '';
+  const ql = document.createElement('div'); ql.className='bal-q'; c.appendChild(ql);
+  const area = document.createElement('div'); area.className='balloon-wrap'; c.appendChild(area);
+  const sc = document.createElement('div'); sc.style.cssText='font-family:Fredoka One,cursive;font-size:1rem;color:#e67e22;min-height:22px;'; c.appendChild(sc);
+  const skipBtn = document.createElement('button');
+  skipBtn.style.cssText = 'margin-top:8px;background:none;border:2px solid #ddd;border-radius:50px;padding:5px 16px;font-size:.82rem;color:#aaa;cursor:pointer;font-family:Nunito,sans-serif;font-weight:700;';
+  skipBtn.textContent = 'Passer cette question';
+  skipBtn.onclick = () => { if(balloonTimer) clearTimeout(balloonTimer); qi++; showQ(); };
+  c.appendChild(skipBtn);
+  const BE = ['🔴','🟡','🔵','🟢','🟠','🩷'];
+  function showQ() {
+    if (balloonTimer) clearTimeout(balloonTimer);
+    if (qi >= questions.length) {
+      area.innerHTML = ''; area.style.cssText += 'display:flex;align-items:center;justify-content:center;font-size:3rem;';
+      area.textContent = '🎉';
+      document.getElementById('mg-result').textContent = 'Score : '+score+' / '+questions.length+' 🎈';
+      document.getElementById('mg-close').style.display = 'inline-block';
+      skipBtn.style.display = 'none'; return;
+    }
+    area.innerHTML = '';
+    const q = questions[qi]; ql.textContent = q.emoji + '  ' + q.q;
+    const opts = shuffle([q.correct,...q.wrong.slice(0,3)]);
+    const dur = 7 + Math.random()*4;
+    opts.forEach((opt,i) => {
+      const b = document.createElement('div'); b.className='bal-el';
+      b.style.left = (6+i*23)+'%'; b.style.animationDuration = dur+'s';
+      b.innerHTML = '<span class="bal-emoji">'+BE[i%BE.length]+'</span><span class="bal-word">'+opt+'</span>';
+      let clicked=false;
+      b.onclick = () => {
+        if(clicked) return; clicked=true;
+        try { speak(opt); } catch(e) {}
+        if (opt===q.correct) { b.classList.add('popped'); score++; sc.textContent='✅'.repeat(score); if(balloonTimer)clearTimeout(balloonTimer); qi++; setTimeout(showQ,650); }
+        else { b.style.animation='shake .4s'; setTimeout(()=>{ if(b.parentNode) b.style.animation=''; clicked=false; },400); }
+      };
+      area.appendChild(b);
+    });
+    balloonTimer = setTimeout(()=>{ sc.textContent+='❌'; qi++; showQ(); }, dur*1000+500);
+  }
+  showQ();
+}
+
+// ─── GAME 3: WORD BUILDER ───
+function launchWordBuilder(items) {
+  document.getElementById('mg-title').textContent = '🔤 Construis le mot !';
+  document.getElementById('mg-sub').textContent = 'Appuie sur les lettres dans le bon ordre !';
+  const its = shuffle([...items]); let idx=0, score=0; const total=Math.min(6,its.length);
+  const c = document.getElementById('mg-content'); c.innerHTML='';
+  function showItem() {
+    c.innerHTML='';
+    if (idx>=total) { document.getElementById('mg-result').textContent='🎉 Score : '+score+' / '+total+' !'; document.getElementById('mg-close').style.display='inline-block'; if(score>=4)spawnConfetti(); return; }
+    const item=its[idx]; const word=item.word; let built=[];
+    const wrap=document.createElement('div');
+    wrap.innerHTML='<span class="wb-emoji">'+item.emoji+'</span><div class="wb-clue">Ecris "'+item.fr+'" en italien — '+item.hint+'</div>';
+    const target=document.createElement('div'); target.className='wb-target'; target.innerHTML='<span style="color:#ccc;font-size:.9rem">Appuie sur les lettres...</span>';
+    wrap.appendChild(target);
+    const lDiv=document.createElement('div'); lDiv.className='wb-letters';
+    const allL=shuffle([...word.split(''),...getDec(word,3)]);
+    allL.forEach((letter,i)=>{
+      const btn=document.createElement('button'); btn.className='wb-letter'; btn.textContent=letter; btn.dataset.i=i;
+      btn.onclick=()=>{ if(btn.disabled)return; try{speak(letter.toLowerCase());}catch(e){} btn.disabled=true; built.push({letter,i}); refresh();
+        if(built.map(b=>b.letter).join('')===word){try{speak(word.toLowerCase());}catch(e){} score++;idx++;setTimeout(showItem,750);}};
+      lDiv.appendChild(btn);
+    });
+    wrap.appendChild(lDiv);
+    const del=document.createElement('button'); del.className='wb-del'; del.textContent='Effacer';
+    del.onclick=()=>{ if(!built.length)return; const last=built.pop(); lDiv.querySelectorAll('.wb-letter')[last.i].disabled=false; refresh(); };
+    wrap.appendChild(del);
+    const ctr=document.createElement('div'); ctr.className='sub-ctr'; ctr.textContent='Mot '+(idx+1)+' / '+total; wrap.appendChild(ctr);
+    c.appendChild(wrap);
+    function refresh(){ target.innerHTML=''; if(!built.length){target.innerHTML='<span style="color:#ccc;font-size:.9rem">Appuie sur les lettres...</span>';return;} built.forEach((b,i)=>{const sp=document.createElement('span');sp.className='wb-placed';sp.textContent=b.letter;sp.onclick=()=>{lDiv.querySelectorAll('.wb-letter')[built.splice(i,1)[0].i].disabled=false;refresh();};target.appendChild(sp);}); }
+  }
+  showItem();
+}
+
+// ─── GAME 4: SENTENCE BUILDER ───
+function launchSentenceBuilder(sents) {
+  document.getElementById('mg-title').textContent = '🧩 Construis la phrase !';
+  document.getElementById('mg-sub').textContent = 'Mets les mots dans le bon ordre !';
+  const ss=shuffle([...sents]); let si=0,score=0; const total=Math.min(5,ss.length);
+  const c=document.getElementById('mg-content'); c.innerHTML='';
+  function showS() {
+    c.innerHTML='';
+    if(si>=total){document.getElementById('mg-result').textContent='🎉 Score : '+score+' / '+total+' !';document.getElementById('mg-close').style.display='inline-block';if(score>=3)spawnConfetti();return;}
+    const s=ss[si]; let placed=[];
+    const wrap=document.createElement('div');
+    const cl=document.createElement('div');cl.className='sb-clue';cl.textContent='Traduis : ' + s.fr;wrap.appendChild(cl);
+    const drop=document.createElement('div');drop.className='sb-drop';drop.innerHTML='<span style="color:#aaa;font-size:.82rem">Appuie sur les mots...</span>';wrap.appendChild(drop);
+    const wd=document.createElement('div');wd.className='sb-words';const bm={};
+    shuffle(s.words).forEach(word=>{
+      const btn=document.createElement('button');btn.className='sb-word';btn.textContent=word;
+      btn.onclick=()=>{if(btn.disabled)return;try{speak(word);}catch(e){}btn.disabled=true;placed.push({word,btn});rd();};
+      bm[word]=btn;wd.appendChild(btn);
+    });
+    wrap.appendChild(wd);
+    const ck=document.createElement('button');ck.className='sb-check';ck.textContent='Verifier';
+    ck.onclick=()=>{if(placed.map(p=>p.word).join(' ')===s.correct.join(' ')){try{speak(s.correct.join(' '));}catch(e){}score++;si++;setTimeout(showS,800);}else{drop.style.border='3px solid #e74c3c';setTimeout(()=>drop.style.border='',700);}};
+    const rs=document.createElement('button');rs.className='sb-reset';rs.textContent='Refaire';
+    rs.onclick=()=>{placed=[];Object.values(bm).forEach(b=>b.disabled=false);rd();};
+    const br=document.createElement('div');br.style.cssText='display:flex;gap:5px;justify-content:center;flex-wrap:wrap;';br.appendChild(ck);br.appendChild(rs);wrap.appendChild(br);
+    const ct=document.createElement('div');ct.className='sub-ctr';ct.textContent='Phrase '+(si+1)+' / '+total;wrap.appendChild(ct);
+    c.appendChild(wrap);
+    function rd(){drop.innerHTML='';if(!placed.length){drop.innerHTML='<span style="color:#aaa;font-size:.82rem">Appuie sur les mots...</span>';return;}placed.forEach((_,i)=>{const sp=document.createElement('span');sp.className='sb-placed';sp.textContent=placed[i].word;sp.onclick=()=>{placed.splice(i,1)[0].btn.disabled=false;rd();};drop.appendChild(sp);});}
+  }
+  showS();
+}
+
+// ─── GAME 5: VRAI / FAUX ───
+function launchTrueFalse() {
+  document.getElementById('mg-title').textContent = '✅❌ Vrai ou Faux ?';
+  document.getElementById('mg-sub').textContent = 'Cette traduction est-elle correcte ?';
+  const pool = shuffle([...VOCAB]);
+  const pairs = [];
+  for (let i=0; i<10&&i<pool.length; i++) {
+    const v=pool[i]; const isCorrect=Math.random()>0.5;
+    const shown=isCorrect?v.it:shuffle(VOCAB.filter(x=>x.it!==v.it))[0].it;
+    pairs.push({fr:v.fr,it:shown,correct:isCorrect,e:v.e});
+  }
+  let pi=0,score=0;
+  const c=document.getElementById('mg-content'); c.innerHTML='';
+  const info=document.createElement('div'); info.style.cssText='color:#aaa;font-size:.85rem;font-weight:700;margin-bottom:8px;'; c.appendChild(info);
+  const card=document.createElement('div'); card.style.cssText='background:#f8f8f8;border-radius:18px;padding:20px;margin:10px 0;text-align:center;'; c.appendChild(card);
+  const btnRow=document.createElement('div'); btnRow.style.cssText='display:flex;gap:10px;justify-content:center;margin-top:6px;'; c.appendChild(btnRow);
+  const vBtn=document.createElement('button'); vBtn.className='lu-btn'; vBtn.style.cssText='background:linear-gradient(135deg,#2ecc71,#27ae60);font-size:1.3rem;padding:12px 28px;'; vBtn.textContent='Vrai ✅';
+  const fBtn=document.createElement('button'); fBtn.className='lu-btn'; fBtn.style.cssText='background:linear-gradient(135deg,#e74c3c,#c0392b);font-size:1.3rem;padding:12px 28px;'; fBtn.textContent='Faux ❌';
+  btnRow.appendChild(vBtn); btnRow.appendChild(fBtn);
+  function showPair() {
+    if(pi>=pairs.length){document.getElementById('mg-result').textContent='Score : '+score+' / '+pairs.length+' !';document.getElementById('mg-close').style.display='inline-block';vBtn.disabled=fBtn.disabled=true;if(score>=7)spawnConfetti();return;}
+    const p=pairs[pi]; info.textContent=(pi+1)+' / '+pairs.length;
+    card.innerHTML='<div style="font-size:2.5rem">'+p.e+'</div><div style="font-family:Fredoka One,cursive;font-size:1.2rem;margin:6px 0;color:#555">'+p.fr+'</div><div style="font-size:1rem;color:#888;">= <strong style="color:#3498db">'+p.it+'</strong> ?</div>';
+    try{speak(p.it);}catch(e){}
+    vBtn.disabled=fBtn.disabled=false;
+    vBtn.onclick=()=>answer(true); fBtn.onclick=()=>answer(false);
+  }
+  function answer(choice) {
+    vBtn.disabled=fBtn.disabled=true;
+    const p=pairs[pi];
+    if(choice===p.correct){score++;card.style.background='#d5f5e3';setTimeout(()=>{card.style.background='#f8f8f8';pi++;showPair();},700);}
+    else{card.style.background='#fad7d7';setTimeout(()=>{card.style.background='#f8f8f8';pi++;showPair();},900);}
+  }
+  showPair();
+}
+
+// ─── GAME 6: SPEED ROUND ───
+function launchSpeedRound() {
+  document.getElementById('mg-title').textContent = '⚡ Speed Round !';
+  document.getElementById('mg-sub').textContent = '10 questions le plus vite possible !';
+  const pool=shuffle([...VOCAB]).slice(0,10);
+  let qi=0,score=0,timeLeft=45,timerInterval=null;
+  const c=document.getElementById('mg-content'); c.innerHTML='';
+  const timerBar=document.createElement('div'); timerBar.style.cssText='background:#eee;border-radius:50px;height:14px;margin-bottom:10px;overflow:hidden;';
+  const timerFill=document.createElement('div'); timerFill.style.cssText='height:100%;width:100%;background:linear-gradient(90deg,#2ecc71,#f1c40f);border-radius:50px;transition:width .5s linear;';
+  timerBar.appendChild(timerFill); c.appendChild(timerBar);
+  const timerLabel=document.createElement('div'); timerLabel.style.cssText='font-family:Fredoka One,cursive;font-size:1.1rem;color:#e67e22;margin-bottom:8px;'; timerLabel.textContent='45s'; c.appendChild(timerLabel);
+  const qCard=document.createElement('div'); qCard.style.cssText='background:#f8f8f8;border-radius:16px;padding:14px;margin:6px 0;'; c.appendChild(qCard);
+  const optGrid=document.createElement('div'); optGrid.style.cssText='display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-top:6px;'; c.appendChild(optGrid);
+  const cols=['#3498db','#e74c3c','#2ecc71','#e67e22'];
+  function showQ() {
+    if(qi>=pool.length){endGame();return;}
+    const v=pool[qi];
+    qCard.innerHTML='<div style="font-size:2.2rem">'+v.e+'</div><div style="font-family:Fredoka One,cursive;font-size:1.1rem;color:#555;margin-top:4px">en italien ?</div>';
+    try{speak(v.fr);}catch(e){}
+    optGrid.innerHTML='';
+    const opts=shuffle([v.it,...shuffle(VOCAB.filter(x=>x.it!==v.it)).slice(0,3).map(x=>x.it)]);
+    opts.forEach((opt,i)=>{
+      const btn=document.createElement('button'); btn.className='opt-btn'; btn.textContent=opt;
+      btn.style.cssText='background:'+cols[i]+'22;color:'+cols[i]+';border-color:'+cols[i]+'55;';
+      btn.onclick=()=>{try{speak(opt);}catch(e){}if(opt===v.it){score++;btn.classList.add('correct');}else{btn.classList.add('wrong');optGrid.querySelectorAll('.opt-btn').forEach(b=>{if(b.textContent===v.it)b.classList.add('correct');});}optGrid.querySelectorAll('.opt-btn').forEach(b=>b.disabled=true);qi++;setTimeout(showQ,600);};
+      optGrid.appendChild(btn);
+    });
+  }
+  function endGame() {
+    if(timerInterval)clearInterval(timerInterval); qCard.innerHTML=''; optGrid.innerHTML='';
+    document.getElementById('mg-result').textContent='⚡ Score : '+score+' / '+pool.length+(score>=8?' — Fulminante! 🔥':score>=5?' — Bravissimo! ⭐':' — Bravo! 💪');
+    document.getElementById('mg-close').style.display='inline-block'; if(score>=8)spawnConfetti();
+  }
+  timerInterval=setInterval(()=>{timeLeft--;timerFill.style.width=(timeLeft/45*100)+'%';timerFill.style.background=timeLeft>20?'linear-gradient(90deg,#2ecc71,#f1c40f)':'linear-gradient(90deg,#e74c3c,#e67e22)';timerLabel.textContent=timeLeft+'s';if(timeLeft<=0)endGame();},1000);
+  showQ();
+}
+
+// ─── GAME 7: MISSING LETTER ───
+function launchMissingLetter() {
+  document.getElementById('mg-title').textContent = '🔡 Lettre manquante !';
+  document.getElementById('mg-sub').textContent = 'Trouve la lettre qui manque dans le mot !';
+  const pool=shuffle(VOCAB.filter(v=>v.it.length>=4)).slice(0,8);
+  let qi=0,score=0;
+  const c=document.getElementById('mg-content'); c.innerHTML='';
+  const info=document.createElement('div'); info.style.cssText='color:#aaa;font-size:.85rem;font-weight:700;margin-bottom:8px;'; c.appendChild(info);
+  const display=document.createElement('div'); display.style.cssText='text-align:center;'; c.appendChild(display);
+  function showQ() {
+    if(qi>=pool.length){document.getElementById('mg-result').textContent='Score : '+score+' / '+pool.length+' !';document.getElementById('mg-close').style.display='inline-block';if(score>=6)spawnConfetti();return;}
+    const v=pool[qi]; info.textContent=(qi+1)+' / '+pool.length;
+    const word=v.it.toUpperCase();
+    const missingIdx=Math.floor(Math.random()*word.length);
+    const missingLetter=word[missingIdx];
+    const masked=word.split('').map((l,i)=>i===missingIdx?'?':l).join(' ');
+    const alphabet='ABCDEFGHIJKLMNOPRSTUVZ'.split('').filter(l=>l!==missingLetter);
+    const wrongs=shuffle(alphabet).slice(0,3);
+    const opts=shuffle([missingLetter,...wrongs]);
+    try{speak(v.it);}catch(e){}
+    display.innerHTML='<div style="font-size:2.5rem;margin-bottom:6px">'+v.e+'</div><div style="font-size:.9rem;color:#888;margin-bottom:4px">'+v.fr+'</div><div style="font-family:Fredoka One,cursive;font-size:2rem;letter-spacing:6px;color:#3498db;margin-bottom:12px">'+masked+'</div><div id="ml-opts" style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;"></div>';
+    const mlOpts=document.getElementById('ml-opts');
+    opts.forEach(opt=>{
+      const btn=document.createElement('button');
+      btn.style.cssText='background:linear-gradient(135deg,#667eea,#764ba2);color:white;border:none;border-radius:12px;padding:12px 20px;font-family:Fredoka One,cursive;font-size:1.4rem;cursor:pointer;transition:.2s;box-shadow:0 3px 10px rgba(102,126,234,.3);';
+      btn.textContent=opt;
+      btn.onclick=()=>{mlOpts.querySelectorAll('button').forEach(b=>b.disabled=true);if(opt===missingLetter){btn.style.background='linear-gradient(135deg,#2ecc71,#27ae60)';score++;}else{btn.style.background='linear-gradient(135deg,#e74c3c,#c0392b)';mlOpts.querySelectorAll('button').forEach(b=>{if(b.textContent===missingLetter)b.style.background='linear-gradient(135deg,#2ecc71,#27ae60)';});}qi++;setTimeout(showQ,900);};
+      mlOpts.appendChild(btn);
+    });
+  }
+  showQ();
+}
+
+// ─── GAME 8: SORT LETTERS ───
+function launchSortLetters() {
+  document.getElementById('mg-title').textContent = '🔀 Debrouille les lettres !';
+  document.getElementById('mg-sub').textContent = 'Remets les lettres dans le bon ordre !';
+  const pool=shuffle(VOCAB.filter(v=>v.it.length>=3&&v.it.length<=7)).slice(0,6);
+  let qi=0,score=0;
+  const c=document.getElementById('mg-content'); c.innerHTML='';
+  function showQ() {
+    c.innerHTML='';
+    if(qi>=pool.length){document.getElementById('mg-result').textContent='Score : '+score+' / '+pool.length+' !';document.getElementById('mg-close').style.display='inline-block';if(score>=4)spawnConfetti();return;}
+    const v=pool[qi]; const word=v.it.toUpperCase();
+    let scrambled=shuffle(word.split(''));
+    while(scrambled.join('')===word)scrambled=shuffle(word.split(''));
+    let placed=[];
+    const wrap=document.createElement('div');
+    wrap.innerHTML='<div style="text-align:center;font-size:2.5rem;margin:4px 0">'+v.e+'</div><div style="text-align:center;font-size:.9rem;color:#888;margin-bottom:6px">Traduis "'+v.fr+'" en italiano !</div>';
+    const target=document.createElement('div'); target.style.cssText='background:#f0f8ff;border-radius:12px;padding:10px;font-family:Fredoka One,cursive;font-size:1.8rem;min-height:52px;display:flex;align-items:center;justify-content:center;gap:6px;flex-wrap:wrap;color:#3498db;margin-bottom:8px;letter-spacing:4px;'; target.innerHTML='<span style="color:#ccc;font-size:.9rem">?</span>';
+    wrap.appendChild(target);
+    const letDiv=document.createElement('div'); letDiv.style.cssText='display:flex;flex-wrap:wrap;gap:6px;justify-content:center;';
+    const btnRefs=[];
+    scrambled.forEach((letter,i)=>{
+      const btn=document.createElement('button');
+      btn.style.cssText='background:linear-gradient(135deg,#f093fb,#f5576c);color:white;border:none;border-radius:9px;padding:9px 13px;font-family:Fredoka One,cursive;font-size:1.2rem;cursor:pointer;transition:.2s;box-shadow:0 3px 8px rgba(245,87,108,.3);';
+      btn.textContent=letter; btn.dataset.i=i;
+      btn.onclick=()=>{if(btn.disabled)return;btn.disabled=true;placed.push({letter,i});refresh();if(placed.map(b=>b.letter).join('')===word){try{speak(v.it.toLowerCase());}catch(e){}score++;qi++;setTimeout(showQ,700);}};
+      btnRefs.push(btn); letDiv.appendChild(btn);
+    });
+    wrap.appendChild(letDiv);
+    const del=document.createElement('button'); del.style.cssText='margin-top:8px;background:linear-gradient(135deg,#e74c3c,#c0392b);color:white;border:none;border-radius:50px;padding:8px 18px;font-family:Fredoka One,cursive;font-size:.95rem;cursor:pointer;'; del.textContent='Effacer';
+    del.onclick=()=>{if(!placed.length)return;const last=placed.pop();btnRefs[last.i].disabled=false;refresh();};
+    wrap.appendChild(del);
+    const ctr=document.createElement('div'); ctr.style.cssText='color:#aaa;font-size:.82rem;font-weight:700;margin-top:6px;'; ctr.textContent='Mot '+(qi+1)+' / '+pool.length; wrap.appendChild(ctr);
+    c.appendChild(wrap);
+    function refresh(){target.innerHTML='';if(!placed.length){target.innerHTML='<span style="color:#ccc;font-size:.9rem">?</span>';return;}placed.forEach((b,i)=>{const sp=document.createElement('span');sp.style.cursor='pointer';sp.textContent=b.letter;sp.onclick=()=>{btnRefs[placed.splice(i,1)[0].i].disabled=false;refresh();};target.appendChild(sp);});}
+  }
+  showQ();
+}
+
+// ─── GAME 9: ECHO QUIZ ───
+function launchEchoQuiz() {
+  document.getElementById('mg-title').textContent = '🔊 Ecoute et trouve !';
+  document.getElementById('mg-sub').textContent = 'La voix dit un mot en italien — trouve son emoji !';
+  const pool=shuffle(VOCAB.filter(v=>v.e&&v.e.length<=4)).slice(0,8);
+  let qi=0,score=0;
+  const c=document.getElementById('mg-content'); c.innerHTML='';
+  const info=document.createElement('div'); info.style.cssText='color:#aaa;font-size:.85rem;font-weight:700;margin-bottom:6px;'; c.appendChild(info);
+  const speakBtn=document.createElement('button'); speakBtn.style.cssText='background:linear-gradient(135deg,#667eea,#764ba2);color:white;border:none;border-radius:50px;padding:12px 28px;font-family:Fredoka One,cursive;font-size:1.1rem;cursor:pointer;margin-bottom:10px;'; speakBtn.textContent='Ecouter le mot'; c.appendChild(speakBtn);
+  const optGrid=document.createElement('div'); optGrid.style.cssText='display:grid;grid-template-columns:repeat(2,1fr);gap:10px;'; c.appendChild(optGrid);
+  function showQ() {
+    if(qi>=pool.length){document.getElementById('mg-result').textContent='Score : '+score+' / '+pool.length+' !';document.getElementById('mg-close').style.display='inline-block';if(score>=6)spawnConfetti();return;}
+    const v=pool[qi]; info.textContent=(qi+1)+' / '+pool.length;
+    try{speak(v.it);}catch(e){}
+    speakBtn.onclick=()=>{try{speak(v.it);}catch(e){}};
+    optGrid.innerHTML='';
+    const distractors=shuffle(VOCAB.filter(x=>x.e!==v.e)).slice(0,3);
+    const opts=shuffle([v,...distractors]);
+    opts.forEach(opt=>{
+      const btn=document.createElement('button'); btn.style.cssText='background:#f8f8f8;border:3px solid #eee;border-radius:14px;padding:16px;font-size:2.2rem;cursor:pointer;transition:.2s;';
+      btn.textContent=opt.e;
+      btn.onclick=()=>{optGrid.querySelectorAll('button').forEach(b=>b.disabled=true);if(opt.e===v.e){btn.style.background='#d5f5e3';btn.style.borderColor='#2ecc71';score++;}else{btn.style.background='#fad7d7';btn.style.borderColor='#e74c3c';optGrid.querySelectorAll('button').forEach(b=>{if(b.textContent===v.e){b.style.background='#d5f5e3';b.style.borderColor='#2ecc71';}});}qi++;setTimeout(showQ,900);};
+      optGrid.appendChild(btn);
+    });
+  }
+  showQ();
+}
+
+// ─── GAME 10: COLOR MATCH ───
+function launchColorMatch() {
+  document.getElementById('mg-title').textContent = '🎨 Associe les couleurs !';
+  document.getElementById('mg-sub').textContent = 'Appuie sur une couleur puis sur son nom en italien !';
+  const colorPairs=[{fr:'Rouge',it:'Rosso',hex:'#e74c3c'},{fr:'Bleu',it:'Blu',hex:'#3498db'},{fr:'Vert',it:'Verde',hex:'#2ecc71'},{fr:'Jaune',it:'Giallo',hex:'#f1c40f'},{fr:'Orange',it:'Arancione',hex:'#e67e22'},{fr:'Violet',it:'Viola',hex:'#9b59b6'},{fr:'Rose',it:'Rosa',hex:'#e91e8c'},{fr:'Noir',it:'Nero',hex:'#2c3e50'}];
+  const used=shuffle(colorPairs).slice(0,6);
+  let score=0,done=0;
+  const c=document.getElementById('mg-content'); c.innerHTML='';
+  const info=document.createElement('div'); info.style.cssText='color:#888;font-size:.9rem;font-weight:700;margin-bottom:8px;text-align:center;'; info.textContent='Appuie sur une couleur, puis sur son nom !'; c.appendChild(info);
+  const topRow=document.createElement('div'); topRow.style.cssText='display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-bottom:14px;'; c.appendChild(topRow);
+  const bottomRow=document.createElement('div'); bottomRow.style.cssText='display:flex;gap:8px;justify-content:center;flex-wrap:wrap;'; c.appendChild(bottomRow);
+  const fb=document.createElement('div'); fb.style.cssText='text-align:center;font-family:Fredoka One,cursive;font-size:1.1rem;margin-top:8px;min-height:26px;'; c.appendChild(fb);
+  let selectedColor=null; const colorBtns={};
+  shuffle(used).forEach(pair=>{
+    const btn=document.createElement('button'); btn.style.cssText='background:'+pair.hex+';border:3px solid transparent;border-radius:14px;width:52px;height:52px;cursor:pointer;transition:.2s;box-shadow:0 3px 10px rgba(0,0,0,.15);'; btn.title=pair.fr;
+    btn.onclick=()=>{Object.values(colorBtns).forEach(b=>{b.style.transform='scale(1)';b.style.borderColor='transparent';});selectedColor=pair;btn.style.transform='scale(1.15)';btn.style.borderColor='white';try{speak(pair.it);}catch(e){}};
+    colorBtns[pair.it]=btn; topRow.appendChild(btn);
+  });
+  shuffle(used).forEach(pair=>{
+    const btn=document.createElement('button'); btn.style.cssText='background:white;border:3px solid #eee;border-radius:50px;padding:8px 16px;font-family:Fredoka One,cursive;font-size:1rem;cursor:pointer;transition:.2s;box-shadow:0 3px 8px rgba(0,0,0,.1);'; btn.textContent=pair.it;
+    btn.onclick=()=>{
+      if(!selectedColor){fb.textContent='Choisis une couleur !';fb.style.color='#e67e22';return;}
+      if(selectedColor.it===pair.it){colorBtns[pair.it].style.opacity='.4';colorBtns[pair.it].disabled=true;btn.style.background='#d5f5e3';btn.style.borderColor='#2ecc71';btn.disabled=true;fb.textContent='Bravo ! '+pair.fr+' = '+pair.it;fb.style.color='#2ecc71';score++;done++;selectedColor=null;if(done===used.length){document.getElementById('mg-result').textContent='Parfait ! '+score+' / '+used.length;document.getElementById('mg-close').style.display='inline-block';spawnConfetti();}}
+      else{btn.style.borderColor='#e74c3c';fb.textContent='Non, essaie encore !';fb.style.color='#e74c3c';setTimeout(()=>btn.style.borderColor='#eee',600);selectedColor=null;Object.values(colorBtns).forEach(b=>{b.style.transform='scale(1)';b.style.borderColor='transparent';});}
+    };
+    bottomRow.appendChild(btn);
+  });
+}
+
+// ─── GAME 11: TRANSLATE CHAIN ───
+function launchTranslateChain() {
+  document.getElementById('mg-title').textContent = '⛓️ Chaine de Traduction !';
+  document.getElementById('mg-sub').textContent = 'Traduis chaque mot pour avancer dans la chaine !';
+  const chain=shuffle([...VOCAB]).slice(0,8); let qi=0,score=0;
+  const c=document.getElementById('mg-content'); c.innerHTML='';
+  const progressRow=document.createElement('div'); progressRow.style.cssText='display:flex;gap:4px;justify-content:center;margin-bottom:10px;flex-wrap:wrap;';
+  chain.forEach(()=>{const dot=document.createElement('div');dot.style.cssText='width:18px;height:18px;border-radius:50%;background:#eee;border:2px solid #ddd;transition:.3s;';progressRow.appendChild(dot);});
+  c.appendChild(progressRow);
+  const card=document.createElement('div'); card.style.cssText='text-align:center;'; c.appendChild(card);
+  const opts=document.createElement('div'); opts.style.cssText='display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px;'; c.appendChild(opts);
+  const cols=['#3498db','#e74c3c','#2ecc71','#e67e22'];
+  function showQ() {
+    if(qi>=chain.length){document.getElementById('mg-result').textContent='Chaine complete ! '+score+' / '+chain.length+' !';document.getElementById('mg-close').style.display='inline-block';if(score>=6)spawnConfetti();return;}
+    const v=chain[qi];
+    card.innerHTML='<div style="font-size:2.8rem;margin:4px 0">'+v.e+'</div><div style="font-family:Fredoka One,cursive;font-size:1.4rem;color:#555">'+v.fr+'</div><div style="font-size:.9rem;color:#aaa;margin-top:2px">en italien ?</div>';
+    opts.innerHTML='';
+    const choices=shuffle([v.it,...shuffle(VOCAB.filter(x=>x.it!==v.it)).slice(0,3).map(x=>x.it)]);
+    choices.forEach((opt,i)=>{
+      const btn=document.createElement('button');btn.className='opt-btn';btn.textContent=opt;btn.style.cssText='background:'+cols[i]+'22;color:'+cols[i]+';border-color:'+cols[i]+'55;';
+      btn.onclick=()=>{try{speak(opt);}catch(e){}opts.querySelectorAll('button').forEach(b=>b.disabled=true);const dots=progressRow.querySelectorAll('div');if(opt===v.it){btn.classList.add('correct');score++;dots[qi].style.background='#2ecc71';dots[qi].style.borderColor='#27ae60';}else{btn.classList.add('wrong');dots[qi].style.background='#e74c3c';dots[qi].style.borderColor='#c0392b';opts.querySelectorAll('button').forEach(b=>{if(b.textContent===v.it)b.classList.add('correct');});}qi++;setTimeout(showQ,900);};
+      opts.appendChild(btn);
+    });
+  }
+  showQ();
+}
+
+// ─── GAME 12: FLAG QUIZ ───
+function launchFlagQuiz() {
+  document.getElementById('mg-title').textContent = '🏳️ Quiz Drapeaux !';
+  document.getElementById('mg-sub').textContent = 'Quel est ce pays en italien ?';
+  const flags=shuffle([{flag:'🇮🇹',it:'Italia',w:['Francia','Spagna','Germania']},{flag:'🇫🇷',it:'Francia',w:['Italia','Belgio','Svizzera']},{flag:'🇩🇪',it:'Germania',w:['Austria','Svizzera','Francia']},{flag:'🇪🇸',it:'Spagna',w:['Portogallo','Italia','Francia']},{flag:'🇬🇧',it:'Inghilterra',w:['Irlanda','Scozia','Galles']},{flag:'🇺🇸',it:'Stati Uniti',w:['Canada','Messico','Brasile']},{flag:'🇧🇷',it:'Brasile',w:['Argentina','Colombia','Cile']},{flag:'🇯🇵',it:'Giappone',w:['Cina','Corea','Vietnam']},{flag:'🇨🇳',it:'Cina',w:['Giappone','India','Corea']},{flag:'🇧🇪',it:'Belgio',w:['Francia','Olanda','Svizzera']}]);
+  let qi=0,score=0;const total=Math.min(8,flags.length);
+  const c=document.getElementById('mg-content');c.innerHTML='';
+  const info=document.createElement('div');info.style.cssText='color:#aaa;font-size:.85rem;font-weight:700;margin-bottom:8px;';c.appendChild(info);
+  const card=document.createElement('div');card.style.cssText='text-align:center;';c.appendChild(card);
+  const optGrid=document.createElement('div');optGrid.style.cssText='display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px;';c.appendChild(optGrid);
+  const cols=['#3498db','#e74c3c','#2ecc71','#e67e22'];
+  function showQ(){
+    if(qi>=total){document.getElementById('mg-result').textContent='Score : '+score+' / '+total+' !';document.getElementById('mg-close').style.display='inline-block';if(score>=6)spawnConfetti();return;}
+    const f=flags[qi];info.textContent=(qi+1)+' / '+total;
+    card.innerHTML='<div style="font-size:5rem;margin:6px 0">'+f.flag+'</div>';
+    optGrid.innerHTML='';
+    const opts=shuffle([f.it,...f.w.slice(0,3)]);
+    opts.forEach((opt,i)=>{const btn=document.createElement('button');btn.className='opt-btn';btn.textContent=opt;btn.style.cssText='background:'+cols[i]+'22;color:'+cols[i]+';border-color:'+cols[i]+'55;';btn.onclick=()=>{try{speak(opt);}catch(e){}optGrid.querySelectorAll('button').forEach(b=>b.disabled=true);if(opt===f.it){btn.classList.add('correct');score++;}else{btn.classList.add('wrong');optGrid.querySelectorAll('button').forEach(b=>{if(b.textContent===f.it)b.classList.add('correct');});}qi++;setTimeout(showQ,900);};optGrid.appendChild(btn);});
+  }
+  showQ();
+}
+
+// ─── GAME 13: MATHS EN ITALIEN ───
+function launchMathItaliano() {
+  document.getElementById('mg-title').textContent = '🔢 Maths en Italien !';
+  document.getElementById('mg-sub').textContent = 'Donne la reponse du calcul en italien !';
+  const numWords=['zero','uno','due','tre','quattro','cinque','sei','sette','otto','nove','dieci','undici','dodici','tredici','quattordici','quindici','sedici','diciassette','diciotto','diciannove','venti'];
+  const questions=[];
+  for(let i=0;i<10;i++){const a=Math.floor(Math.random()*9)+1;const b=Math.floor(Math.random()*9)+1;const sum=a+b;if(sum<=20)questions.push({q:a+' + '+b,answer:numWords[sum],answerN:sum});}
+  let qi=0,score=0;const total=Math.min(6,questions.length);
+  const c=document.getElementById('mg-content');c.innerHTML='';
+  const info=document.createElement('div');info.style.cssText='color:#aaa;font-size:.85rem;font-weight:700;margin-bottom:8px;';c.appendChild(info);
+  const display=document.createElement('div');display.style.cssText='text-align:center;';c.appendChild(display);
+  const cols=['#3498db','#e74c3c','#2ecc71','#e67e22'];
+  function showQ(){
+    if(qi>=total){document.getElementById('mg-result').textContent='Score : '+score+' / '+total+' !';document.getElementById('mg-close').style.display='inline-block';if(score>=4)spawnConfetti();return;}
+    const q=questions[qi];info.textContent=(qi+1)+' / '+total;
+    try{speak(q.q.replace('+',' piu '));}catch(e){}
+    const wrongs=shuffle(numWords.filter((_,i)=>i!==q.answerN&&i>0&&i<=20)).slice(0,3);
+    const opts=shuffle([q.answer,...wrongs]);
+    display.innerHTML='<div style="font-family:Fredoka One,cursive;font-size:2.5rem;color:#333;margin:10px 0">'+q.q+' = ?</div><div id="math-opts" style="display:grid;grid-template-columns:1fr 1fr;gap:8px;"></div>';
+    const og=document.getElementById('math-opts');
+    opts.forEach((opt,i)=>{const btn=document.createElement('button');btn.className='opt-btn';btn.textContent=opt;btn.style.cssText='background:'+cols[i]+'22;color:'+cols[i]+';border-color:'+cols[i]+'55;';btn.onclick=()=>{try{speak(opt);}catch(e){}og.querySelectorAll('button').forEach(b=>b.disabled=true);if(opt===q.answer){btn.classList.add('correct');score++;}else{btn.classList.add('wrong');og.querySelectorAll('button').forEach(b=>{if(b.textContent===q.answer)b.classList.add('correct');});}qi++;setTimeout(showQ,900);};og.appendChild(btn);});
+  }
+  showQ();
+}
+
+// ─── GAME 14: PICTURE DICTIONARY ───
+function launchPictureDictionary() {
+  document.getElementById('mg-title').textContent = '🖼️ Dictionnaire Illustre !';
+  document.getElementById('mg-sub').textContent = 'Quel mot correspond a cet emoji ?';
+  const pool=shuffle(VOCAB.filter(v=>v.e&&v.e.trim()&&v.it.length>=3)).slice(0,10);
+  let qi=0,score=0;
+  const c=document.getElementById('mg-content');c.innerHTML='';
+  const info=document.createElement('div');info.style.cssText='color:#aaa;font-size:.85rem;font-weight:700;margin-bottom:8px;text-align:center;';c.appendChild(info);
+  const display=document.createElement('div');display.style.cssText='text-align:center;';c.appendChild(display);
+  const cols=['#3498db','#e74c3c','#2ecc71','#e67e22'];
+  function showQ(){
+    if(qi>=pool.length){document.getElementById('mg-result').textContent='Score : '+score+' / '+pool.length+' !';document.getElementById('mg-close').style.display='inline-block';if(score>=7)spawnConfetti();return;}
+    const v=pool[qi];info.textContent=(qi+1)+' / '+pool.length;
+    try{speak(v.it);}catch(e){}
+    const opts=shuffle([v.it,...shuffle(VOCAB.filter(x=>x.it!==v.it)).slice(0,3).map(x=>x.it)]);
+    display.innerHTML='<div style="font-size:4.5rem;margin:8px 0">'+v.e+'</div><div style="font-size:.9rem;color:#aaa;margin-bottom:10px">en italien ?</div><div id="pd-opts" style="display:grid;grid-template-columns:1fr 1fr;gap:8px;"></div>';
+    const og=document.getElementById('pd-opts');
+    opts.forEach((opt,i)=>{const btn=document.createElement('button');btn.className='opt-btn';btn.textContent=opt;btn.style.cssText='background:'+cols[i]+'22;color:'+cols[i]+';border-color:'+cols[i]+'55;';btn.onclick=()=>{try{speak(opt);}catch(e){}og.querySelectorAll('button').forEach(b=>b.disabled=true);if(opt===v.it){btn.classList.add('correct');score++;}else{btn.classList.add('wrong');og.querySelectorAll('button').forEach(b=>{if(b.textContent===v.it)b.classList.add('correct');});}qi++;setTimeout(showQ,900);};og.appendChild(btn);});
+  }
+  showQ();
+}
+
+// ─── GAME 15: CATEGORY SORT ───
+function launchCategorySort() {
+  document.getElementById('mg-title').textContent = '📂 Trie les mots !';
+  document.getElementById('mg-sub').textContent = 'Place chaque mot dans la bonne categorie !';
+  const catPairs=[{name:'Animaux 🐾',words:shuffle(VOCAB.filter(v=>v.cat==='🐾 Animaux')).slice(0,3).map(v=>v.it)},{name:'Nourriture 🍕',words:shuffle(VOCAB.filter(v=>v.cat==='🍕 Nourriture')).slice(0,3).map(v=>v.it)}];
+  const allWords=shuffle([...catPairs[0].words,...catPairs[1].words]);
+  let correct=0,done=0;
+  const c=document.getElementById('mg-content');c.innerHTML='';
+  const info=document.createElement('div');info.style.cssText='color:#888;font-size:.9rem;font-weight:700;margin-bottom:8px;text-align:center;';info.textContent='Appuie sur un mot puis sur sa categorie !';c.appendChild(info);
+  const wordRow=document.createElement('div');wordRow.style.cssText='display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-bottom:12px;';c.appendChild(wordRow);
+  const catRow=document.createElement('div');catRow.style.cssText='display:flex;gap:10px;justify-content:center;';c.appendChild(catRow);
+  const fb=document.createElement('div');fb.style.cssText='text-align:center;font-family:Fredoka One,cursive;font-size:1.1rem;min-height:28px;margin-top:6px;';c.appendChild(fb);
+  let selected=null;const wordBtns={};
+  allWords.forEach(word=>{
+    const btn=document.createElement('button');btn.style.cssText='background:linear-gradient(135deg,#f093fb,#f5576c);color:white;border:3px solid transparent;border-radius:50px;padding:9px 16px;font-family:Fredoka One,cursive;font-size:1.1rem;cursor:pointer;transition:.2s;';
+    btn.textContent=word;btn.onclick=()=>{try{speak(word);}catch(e){}if(btn.disabled)return;Object.values(wordBtns).forEach(b=>{b.style.borderColor='transparent';});selected=word;btn.style.borderColor='white';};
+    wordBtns[word]=btn;wordRow.appendChild(btn);
+  });
+  catPairs.forEach((cat,ci)=>{
+    const btn=document.createElement('button');btn.style.cssText='background:white;border:3px solid #ddd;border-radius:16px;padding:14px 18px;font-family:Fredoka One,cursive;font-size:1rem;cursor:pointer;flex:1;transition:.2s;';btn.textContent=cat.name;
+    btn.onclick=()=>{
+      if(!selected){fb.textContent='Choisis un mot !';fb.style.color='#e67e22';return;}
+      const wb=wordBtns[selected];const isOk=cat.words.includes(selected);
+      if(isOk){wb.style.background='linear-gradient(135deg,#2ecc71,#27ae60)';wb.disabled=true;wb.style.borderColor='transparent';correct++;fb.textContent='Bravo !';fb.style.color='#2ecc71';}
+      else{wb.style.background='linear-gradient(135deg,#e74c3c,#c0392b)';setTimeout(()=>{wb.style.background='linear-gradient(135deg,#f093fb,#f5576c)';wb.style.borderColor='transparent';},700);fb.textContent='Essaie encore !';fb.style.color='#e74c3c';}
+      selected=null;done++;
+      if(done===allWords.length||correct===allWords.length){document.getElementById('mg-result').textContent=correct+' / '+allWords.length+' bien tries !';document.getElementById('mg-close').style.display='inline-block';if(correct===allWords.length)spawnConfetti();}
+    };
+    catRow.appendChild(btn);
+  });
+}
+
+// ─── GAME 16: EMOJI STORY ───
+function launchEmojiStory() {
+  document.getElementById('mg-title').textContent = '📖 Histoire en Emojis !';
+  document.getElementById('mg-sub').textContent = 'Lis et reponds en italien !';
+  const stories=shuffle([{story:'🐱 + 🏠 = ?',question:'Ou est le chat ?',correct:'a casa',w:['al parco','a scuola','in giardino']},{story:'👦 + 🍕 = ?',question:'Le garcon mange quoi ?',correct:'la pizza',w:['la pasta','il gelato','il pane']},{story:'☀️ + 🏖️ = ?',question:'Ou sont-ils ?',correct:'alla spiaggia',w:['a casa','in montagna','a scuola']},{story:'🐶 + 🌳 = ?',question:'Le chien fait quoi ?',correct:'corre',w:['dorme','mangia','nuota']},{story:'👨 + 📚 = ?',question:'Le papa fait quoi ?',correct:'legge',w:['canta','dorme','cucina']},{story:'🌙 + ⭐ = ?',question:'Que fait-on la nuit ?',correct:'si dorme',w:['si mangia','si corre','si nuota']}]);
+  let qi=0,score=0;const total=Math.min(5,stories.length);
+  const c=document.getElementById('mg-content');c.innerHTML='';
+  const info=document.createElement('div');info.style.cssText='color:#aaa;font-size:.85rem;font-weight:700;margin-bottom:8px;';c.appendChild(info);
+  const display=document.createElement('div');display.style.cssText='text-align:center;';c.appendChild(display);
+  const cols=['#3498db','#e74c3c','#2ecc71','#e67e22'];
+  function showQ(){
+    if(qi>=total){document.getElementById('mg-result').textContent='Score : '+score+' / '+total+' !';document.getElementById('mg-close').style.display='inline-block';if(score>=4)spawnConfetti();return;}
+    const s=stories[qi];info.textContent=(qi+1)+' / '+total;
+    const opts=shuffle([s.correct,...s.w.slice(0,3)]);
+    display.innerHTML='<div style="font-size:2.5rem;margin:8px 0;letter-spacing:4px">'+s.story+'</div><div style="font-family:Fredoka One,cursive;font-size:1.1rem;color:#555;margin-bottom:12px">'+s.question+'</div><div id="es-opts" style="display:grid;grid-template-columns:1fr 1fr;gap:8px;"></div>';
+    const og=document.getElementById('es-opts');
+    opts.forEach((opt,i)=>{const btn=document.createElement('button');btn.className='opt-btn';btn.textContent=opt;btn.style.cssText='background:'+cols[i]+'22;color:'+cols[i]+';border-color:'+cols[i]+'55;';btn.onclick=()=>{try{speak(opt);}catch(e){}og.querySelectorAll('button').forEach(b=>b.disabled=true);if(opt===s.correct){btn.classList.add('correct');score++;}else{btn.classList.add('wrong');og.querySelectorAll('button').forEach(b=>{if(b.textContent===s.correct)b.classList.add('correct');});}qi++;setTimeout(showQ,900);};og.appendChild(btn);});
+  }
+  showQ();
+}
+
+// ─── GAME 17: RIDDLES ───
+function launchRiddleItaliano() {
+  document.getElementById('mg-title').textContent = '🤔 Devinettes !';
+  document.getElementById('mg-sub').textContent = 'Resous la devinette et reponds en italien !';
+  const riddles=shuffle([{riddle:'Je suis jaune et les singes me mangent.',answer:'banana',e:'🍌',w:['mela','arancia','pera']},{riddle:'Je brille la nuit et je suis ronde.',answer:'luna',e:'🌙',w:['sole','stella','nuvola']},{riddle:'Je fais miaou et je chasse les souris.',answer:'gatto',e:'🐱',w:['cane','topo','uccello']},{riddle:'Je tombe du ciel en hiver, je suis blanche.',answer:'neve',e:'❄️',w:['pioggia','grandine','ghiaccio']},{riddle:'On me pousse pour entrer dans une maison.',answer:'porta',e:'🚪',w:['finestra','muro','scala']},{riddle:'Je vole dans le ciel et transporte des voyageurs.',answer:'aereo',e:'✈️',w:['treno','barca','razzo']},{riddle:'Je suis rouge et on me mange dans la pizza.',answer:'pomodoro',e:'🍅',w:['carota','cipolla','peperone']}]);
+  let qi=0,score=0;const total=Math.min(5,riddles.length);
+  const c=document.getElementById('mg-content');c.innerHTML='';
+  const info=document.createElement('div');info.style.cssText='color:#aaa;font-size:.85rem;font-weight:700;margin-bottom:8px;';c.appendChild(info);
+  const display=document.createElement('div');display.style.cssText='text-align:center;';c.appendChild(display);
+  const cols=['#3498db','#e74c3c','#2ecc71','#e67e22'];
+  function showQ(){
+    if(qi>=total){document.getElementById('mg-result').textContent='Score : '+score+' / '+total+' !';document.getElementById('mg-close').style.display='inline-block';if(score>=4)spawnConfetti();return;}
+    const r=riddles[qi];info.textContent=(qi+1)+' / '+total;
+    const opts=shuffle([r.answer,...r.w.slice(0,3)]);
+    display.innerHTML='<div style="background:#f8f0ff;border-radius:16px;padding:14px;margin-bottom:10px;font-size:1rem;color:#555;font-weight:700;line-height:1.5">'+r.riddle+'</div><div style="font-size:.9rem;color:#aaa;margin-bottom:10px">Reponds en italien !</div><div id="ri-opts" style="display:grid;grid-template-columns:1fr 1fr;gap:8px;"></div>';
+    const og=document.getElementById('ri-opts');
+    opts.forEach((opt,i)=>{const btn=document.createElement('button');btn.className='opt-btn';btn.textContent=opt;btn.style.cssText='background:'+cols[i]+'22;color:'+cols[i]+';border-color:'+cols[i]+'55;';btn.onclick=()=>{try{speak(opt);}catch(e){}og.querySelectorAll('button').forEach(b=>b.disabled=true);if(opt===r.answer){btn.classList.add('correct');score++;setTimeout(()=>{og.innerHTML='<div style="grid-column:1/-1;font-size:2.5rem">'+r.e+'</div>';setTimeout(showQ,700);},600);}else{btn.classList.add('wrong');og.querySelectorAll('button').forEach(b=>{if(b.textContent===r.answer)b.classList.add('correct');});qi++;setTimeout(showQ,1000);}qi=qi;};og.appendChild(btn);});
+  }
+  showQ();
+}
+
+// ─── GAME 18: ART QUIZ ───
+function launchArtQuiz() {
+  document.getElementById('mg-title').textContent = '🖼️ Quiz Art Express !';
+  document.getElementById('mg-sub').textContent = 'Reconnais le tableau ou le peintre !';
+  const pool=shuffle([...ART_QUESTIONS]).slice(0,5);
+  let qi=0,score=0;
+  const c=document.getElementById('mg-content');c.innerHTML='';
+  const info=document.createElement('div');info.style.cssText='color:#aaa;font-size:.85rem;font-weight:700;margin-bottom:6px;';c.appendChild(info);
+  const display=document.createElement('div');display.style.cssText='text-align:center;';c.appendChild(display);
+  const cols=['#3498db','#e74c3c','#2ecc71','#e67e22'];
+  function showQ(){
+    if(qi>=pool.length){document.getElementById('mg-result').textContent='Score : '+score+' / '+pool.length+' !';document.getElementById('mg-close').style.display='inline-block';if(score>=4)spawnConfetti();return;}
+    const q=pool[qi];info.textContent=(qi+1)+' / '+pool.length;
+    const opts=shuffle([q.correct,...shuffle(q.w).slice(0,3)]);
+    display.innerHTML='<img src="'+q.img+'" style="width:100%;max-height:150px;object-fit:contain;border-radius:12px;margin-bottom:8px;box-shadow:0 4px 12px rgba(0,0,0,.15)" onerror="this.style.display=\'none\'"><div style="font-family:Fredoka One,cursive;font-size:1.1rem;color:#555;margin-bottom:8px">'+q.question+'</div><div id="aq-opts" style="display:grid;grid-template-columns:1fr 1fr;gap:7px;"></div>';
+    const og=document.getElementById('aq-opts');
+    opts.forEach((opt,i)=>{const btn=document.createElement('button');btn.className='opt-btn art-opt';btn.textContent=opt;btn.style.cssText='background:'+cols[i]+'22;color:'+cols[i]+';border-color:'+cols[i]+'55;';btn.onclick=()=>{og.querySelectorAll('button').forEach(b=>b.disabled=true);if(opt===q.correct){btn.classList.add('correct');score++;}else{btn.classList.add('wrong');og.querySelectorAll('button').forEach(b=>{if(b.textContent===q.correct)b.classList.add('correct');});}qi++;setTimeout(showQ,1200);};og.appendChild(btn);});
+  }
+  showQ();
+}
+
+// ─── GAME 19: LISTEN AND TYPE ───
+function launchListenType() {
+  document.getElementById('mg-title').textContent = '🎤 Ecoute et Ecris !';
+  document.getElementById('mg-sub').textContent = 'Ecoute et ecris le mot en appuyant sur les lettres !';
+  const pool=shuffle(VOCAB.filter(v=>v.it.length>=3&&v.it.length<=6)).slice(0,6);
+  let qi=0,score=0;
+  const c=document.getElementById('mg-content');c.innerHTML='';
+  function showQ(){
+    c.innerHTML='';
+    if(qi>=pool.length){document.getElementById('mg-result').textContent='Score : '+score+' / '+pool.length+' !';document.getElementById('mg-close').style.display='inline-block';if(score>=4)spawnConfetti();return;}
+    const v=pool[qi];const word=v.it.toUpperCase();let built=[];
+    const wrap=document.createElement('div');
+    const listenBtn=document.createElement('button');listenBtn.style.cssText='background:linear-gradient(135deg,#667eea,#764ba2);color:white;border:none;border-radius:50px;padding:12px 28px;font-family:Fredoka One,cursive;font-size:1.1rem;cursor:pointer;margin:8px 0;display:block;width:100%;';listenBtn.textContent='Ecouter le mot';listenBtn.onclick=()=>{try{speak(v.it);}catch(e){}};
+    wrap.appendChild(listenBtn);try{speak(v.it);}catch(e){}
+    const hint=document.createElement('div');hint.style.cssText='font-size:.9rem;color:#aaa;margin-bottom:8px;text-align:center;';hint.textContent=v.e+'  '+v.fr;wrap.appendChild(hint);
+    const target=document.createElement('div');target.className='wb-target';target.innerHTML='<span style="color:#ccc">?</span>';wrap.appendChild(target);
+    const lDiv=document.createElement('div');lDiv.className='wb-letters';
+    const allL=shuffle([...word.split(''),...getDec(word,3)]);
+    allL.forEach((letter,i)=>{const btn=document.createElement('button');btn.className='wb-letter';btn.textContent=letter;btn.dataset.i=i;btn.onclick=()=>{if(btn.disabled)return;btn.disabled=true;built.push({letter,i});refresh();if(built.map(b=>b.letter).join('')===word){try{speak(v.it);}catch(e){}score++;qi++;setTimeout(showQ,750);}};lDiv.appendChild(btn);});
+    wrap.appendChild(lDiv);
+    const del=document.createElement('button');del.className='wb-del';del.textContent='Effacer';del.onclick=()=>{if(!built.length)return;const last=built.pop();lDiv.querySelectorAll('.wb-letter')[last.i].disabled=false;refresh();};
+    wrap.appendChild(del);
+    const ctr=document.createElement('div');ctr.className='sub-ctr';ctr.textContent=(qi+1)+' / '+pool.length;wrap.appendChild(ctr);
+    c.appendChild(wrap);
+    function refresh(){target.innerHTML='';if(!built.length){target.innerHTML='<span style="color:#ccc">?</span>';return;}built.forEach((b,i)=>{const sp=document.createElement('span');sp.className='wb-placed';sp.textContent=b.letter;sp.onclick=()=>{lDiv.querySelectorAll('.wb-letter')[built.splice(i,1)[0].i].disabled=false;refresh();};target.appendChild(sp);});}
+  }
+  showQ();
+}
+
+// ─── GAME 20: CROSSWORD ───
+function launchCrossword() {
+  document.getElementById('mg-title').textContent = '🔲 Mots Croises !';
+  document.getElementById('mg-sub').textContent = 'Appuie sur les lettres pour ecrire le mot !';
+  const clues=shuffle([{clue:'Animal qui fait miaou',answer:'GATTO',e:'🐱'},{clue:'La couleur du soleil',answer:'GIALLO',e:'🟡'},{clue:'Le plat napolitain par excellence',answer:'PIZZA',e:'🍕'},{clue:'Elle brille la nuit',answer:'LUNA',e:'🌙'},{clue:'Le roi de la savane',answer:'LEONE',e:'🦁'},{clue:'On y habite',answer:'CASA',e:'🏠'},{clue:'Il brille le jour',answer:'SOLE',e:'☀️'},{clue:'On le lit pour apprendre',answer:'LIBRO',e:'📚'}]).slice(0,5);
+  let qi=0,score=0;
+  const c=document.getElementById('mg-content');c.innerHTML='';
+  const ctr=document.createElement('div');ctr.className='sub-ctr';c.appendChild(ctr);
+  const display=document.createElement('div');display.style.cssText='text-align:center;';c.appendChild(display);
+  function showQ(){
+    if(qi>=clues.length){document.getElementById('mg-result').textContent='Score : '+score+' / '+clues.length+' !';document.getElementById('mg-close').style.display='inline-block';if(score>=4)spawnConfetti();return;}
+    const cl=clues[qi];ctr.textContent=(qi+1)+' / '+clues.length;
+    const word=cl.answer;const blanks=cl.answer.split('').map(()=>'_').join(' ');
+    const letters=shuffle([...word.split(''),...getDec(word,3)]);
+    display.innerHTML='<div style="font-size:2.5rem;margin:6px 0">'+cl.e+'</div><div style="font-size:1rem;color:#555;font-weight:700;margin-bottom:8px">'+cl.clue+'</div><div id="cw-target" style="font-family:Fredoka One,cursive;font-size:2rem;letter-spacing:8px;color:#3498db;margin-bottom:10px">'+blanks+'</div><div id="cw-letters" style="display:flex;flex-wrap:wrap;gap:7px;justify-content:center;"></div>';
+    const tgt=document.getElementById('cw-target');const letDiv=document.getElementById('cw-letters');
+    let built=[];
+    letters.forEach((letter,i)=>{
+      const btn=document.createElement('button');btn.style.cssText='background:linear-gradient(135deg,#667eea,#764ba2);color:white;border:none;border-radius:10px;padding:10px 14px;font-family:Fredoka One,cursive;font-size:1.3rem;cursor:pointer;transition:.2s;';btn.textContent=letter;btn.dataset.i=i;
+      btn.onclick=()=>{
+        if(btn.disabled)return;btn.disabled=true;built.push({letter,i});
+        tgt.textContent=built.map(b=>b.letter).join(' ')+(built.length<word.length?' '+word.slice(built.length).split('').map(()=>'_').join(' '):'');
+        if(built.map(b=>b.letter).join('')===word){tgt.style.color='#2ecc71';try{speak(word.toLowerCase());}catch(e){}score++;qi++;setTimeout(showQ,800);}
+        else if(built.length===word.length){tgt.style.color='#e74c3c';setTimeout(()=>{built=[];letDiv.querySelectorAll('button').forEach(b=>b.disabled=false);tgt.style.color='#3498db';tgt.textContent=blanks;},900);}
+      };
+      letDiv.appendChild(btn);
+    });
+  }
+  showQ();
+}
+
+// ═══════════════════════════════════════════════
+// LEVEL PICKER
+// ═══════════════════════════════════════════════
+function openLvPicker() {
+  const overlay = document.getElementById('lvpicker-overlay');
+  overlay.classList.add('active');
+  buildLvGrid('');
+  const search = document.getElementById('lvpicker-search');
+  search.value = '';
+  search.oninput = () => buildLvGrid(search.value);
+}
+
+function closeLvPicker() {
+  document.getElementById('lvpicker-overlay').classList.remove('active');
+}
+
+function buildLvGrid(filter) {
+  const grid = document.getElementById('lvpicker-grid');
+  grid.innerHTML = '';
+  for (let n = 1; n <= 200; n++) {
+    if (filter && !String(n).startsWith(String(filter).trim())) continue;
+    const meta = getLevelMeta(n);
+    const btn = document.createElement('button');
+    btn.className = 'lvpicker-btn' + (n === lvl ? ' current' : '') + ' unlocked';
+    btn.title = meta.name;
+    btn.innerHTML = '<div style="font-size:.75rem;opacity:.7">' + meta.name.split(' ')[0] + '</div><div style="font-size:1.1rem">' + n + '</div>';
+    btn.style.background = n === lvl ? 'linear-gradient(135deg,' + meta.col + ',' + meta.col + '99)' : '#f0f8ff';
+    btn.style.color = n === lvl ? 'white' : meta.col;
+    btn.onclick = () => {
+        lvl = n; streak = 0; usedIdx = {};
+        updateUI(); saveGame(); closeLvPicker(); nextQ();
+        const banner = document.createElement('div');
+        banner.className = 'welcome-banner';
+        banner.textContent = '🗺️ Niveau ' + n + ' — ' + meta.name + ' !';
+        const ba = document.getElementById('banner-area');
+        ba.innerHTML = ''; ba.appendChild(banner);
+        setTimeout(() => banner.remove(), 2500);
+    };
+    grid.appendChild(btn);
+  }
+}
+
+// ═══════════════════════════════════════════════
+// START
+// ═══════════════════════════════════════════════
+// Init voice safely
+try {
+  if (typeof speechSynthesis !== 'undefined' && 'onvoiceschanged' in speechSynthesis) {
+    speechSynthesis.onvoiceschanged = initVoice;
+  }
+  setTimeout(initVoice, 300);
+} catch(e) {}
+setTimeout(() => { try { initVoice(); } catch(e) {} }, 300);
+
+const saved = loadGame();
+updateUI();
+if (saved && lvl > 1) {
+  const banner = document.createElement('div');
+  banner.className = 'welcome-banner';
+  banner.textContent = '👋 Bon retour Naël ! Tu reprends au niveau ' + lvl + ' 🌟';
+  document.getElementById('banner-area').appendChild(banner);
+  setTimeout(() => banner.remove(), 3500);
+}
+nextQ();
+
+// Wire up level badge click AFTER DOM is ready
+document.getElementById('lv-badge').style.cursor = 'pointer';
+document.getElementById('lv-badge').title = 'Appuie pour choisir un niveau';
+document.getElementById('lv-badge').addEventListener('click', openLvPicker);
+document.getElementById('lvpicker-overlay').addEventListener('click', function(e) {
+  if (e.target === this) closeLvPicker();
+});
+
+
+</script>
+</body>
+</html>
